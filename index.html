@@ -1,1 +1,1714 @@
-"hello World"
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Longhow Lam — Data Visualisaties &amp; HTML-Experimenten</title>
+  <meta name="description" content="Overzicht van de 15 nieuwste interactieve HTML-visualisaties, kaarten, netwerken en dashboards van Longhow Lam op GitHub Pages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --bg-subtle: #edeae2;
+      --surface: #ffffff;
+      --surface-hover: #fffefb;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --text-soft: #71717a;
+      --border: #e4e0d6;
+      --border-strong: #cfc9bc;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.1);
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+      --shadow-md: 0 10px 28px -8px rgba(24, 24, 27, 0.1), 0 2px 6px rgba(24, 24, 27, 0.04);
+      --shadow-lg: 0 20px 40px -12px rgba(24, 24, 27, 0.14);
+      --radius: 18px;
+      --radius-sm: 10px;
+
+      /* Category accents */
+      --cat-rdw: #d97706;
+      --cat-rdw-bg: rgba(217, 119, 6, 0.11);
+      --cat-retail: #e11d48;
+      --cat-retail-bg: rgba(225, 29, 72, 0.1);
+      --cat-ai: #2563eb;
+      --cat-ai-bg: rgba(37, 99, 235, 0.1);
+      --cat-net: #7c3aed;
+      --cat-net-bg: rgba(124, 58, 237, 0.1);
+      --cat-ml: #059669;
+      --cat-ml-bg: rgba(5, 150, 105, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #111216;
+      --bg-subtle: #1a1c23;
+      --surface: #181a20;
+      --surface-hover: #1e2129;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-soft: #71717a;
+      --border: #272a34;
+      --border-strong: #3a3f4e;
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 22px 44px -12px rgba(0, 0, 0, 0.7);
+
+      --cat-rdw: #fbbf24;
+      --cat-rdw-bg: rgba(251, 191, 36, 0.14);
+      --cat-retail: #fb7185;
+      --cat-retail-bg: rgba(251, 113, 133, 0.14);
+      --cat-ai: #60a5fa;
+      --cat-ai-bg: rgba(96, 165, 250, 0.14);
+      --cat-net: #a78bfa;
+      --cat-net-bg: rgba(167, 139, 250, 0.14);
+      --cat-ml: #34d399;
+      --cat-ml-bg: rgba(52, 211, 153, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle dot-grid backdrop on hero */
+    .hero-wrap {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 12% 15%, var(--cat-retail-bg), transparent 36%),
+        radial-gradient(circle at 86% 20%, var(--cat-ai-bg), transparent 38%),
+        radial-gradient(circle at 52% 95%, var(--cat-rdw-bg), transparent 42%),
+        var(--bg);
+    }
+
+    .hero-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 22px;
+      position: relative;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 8px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Hero content */
+    .hero {
+      padding: 36px 0 44px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 32px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.15rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(120deg, #e11d48 0%, #d97706 55%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      font-size: 1.06rem;
+      color: var(--text-muted);
+      max-width: 58ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-surprise {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--text);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn-surprise:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-surprise:active {
+      transform: translateY(0);
+    }
+
+    .hero-hint {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .hero-hint code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Stats panel */
+    .stats-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .stats-footer {
+      grid-column: 1 / -1;
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .stats-footer strong {
+      color: var(--text);
+    }
+
+    /* Controls bar */
+    .controls-section {
+      padding: 26px 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .controls-section.scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 42px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .result-count {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    .sort-select {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Filter pills */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .pill .pill-count {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.73rem;
+      opacity: 0.72;
+    }
+
+    /* Cards grid */
+    .grid-section {
+      padding: 14px 0 64px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .card.spotlight {
+      animation: spotlightPulse 1.4s ease 2;
+      border-color: var(--accent);
+    }
+
+    @keyframes spotlightPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35), var(--shadow-lg); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.08), var(--shadow-lg); }
+    }
+
+    /* Visual banner inside card */
+    .card-visual {
+      position: relative;
+      height: 132px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .card-visual svg.mini-viz {
+      width: 100%;
+      height: 100%;
+      max-width: 310px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-visual svg.mini-viz {
+      transform: scale(1.045);
+    }
+
+    .card-rank {
+      position: absolute;
+      top: 11px;
+      left: 12px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .badge-new {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e11d48, #d97706);
+      color: #fff;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+    }
+
+    .badge-size {
+      position: absolute;
+      bottom: 9px;
+      right: 12px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.69rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.73rem;
+    }
+
+    .cat-rdw { color: var(--cat-rdw); background: var(--cat-rdw-bg); }
+    .cat-retail { color: var(--cat-retail); background: var(--cat-retail-bg); }
+    .cat-ai { color: var(--cat-ai); background: var(--cat-ai-bg); }
+    .cat-net { color: var(--cat-net); background: var(--cat-net-bg); }
+    .cat-ml { color: var(--cat-ml); background: var(--cat-ml-bg); }
+
+    .card-date {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      color: var(--text-soft);
+      font-size: 0.74rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+    }
+
+    .card-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card-title a:hover {
+      color: var(--accent);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .tech-tag {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.71rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+
+    /* Card footer */
+    .card-footer {
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .open-link:hover {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .open-link svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.15s ease;
+    }
+
+    .open-link:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .file-pill {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.71rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+
+    .copy-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .copy-btn.copied {
+      color: var(--cat-ml);
+      border-color: var(--cat-ml);
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1.1rem;
+    }
+
+    .empty-reset {
+      margin-top: 14px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast a {
+      color: #fbbf24;
+      text-decoration: none;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toast a:hover {
+      text-decoration: underline;
+    }
+
+    /* Archive note & footer */
+    .archive-banner {
+      margin-top: 40px;
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .archive-banner h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .archive-banner p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .archive-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .archive-links a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .archive-links a:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 38px;
+      color: var(--text-soft);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 24px 0 34px;
+        gap: 22px;
+      }
+      .sort-group {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-panel {
+        padding: 16px;
+      }
+      .stat-num {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero-wrap">
+    <div class="container">
+      <header class="topbar">
+        <a class="brand" href="https://longhowlam.github.io/">
+          <span class="brand-dot">LL</span>
+          <span>longhowlam.github.io</span>
+        </a>
+        <div class="topbar-actions">
+          <a class="icon-btn" href="https://github.com/longhowlam/longhowlam.github.io" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Wissel kleurthema">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+            <span id="themeLabel">Donker</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow">
+            <span>●</span>
+            <span>INTERACTIEVE DATA-SPEELTUIN</span>
+          </div>
+          <h1>De laatste <span class="highlight">15 HTML-visualisaties</span> van Longhow Lam</h1>
+          <p class="lead">
+            Van Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, Nederlandse filmnetwerken en grenstank-berekeningen — allemaal losse HTML-pagina's die direct in je browser draaien.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-surprise" id="surpriseBtn" type="button">
+              <span aria-hidden="true">🎲</span>
+              <span>Verras me met een visualisatie</span>
+            </button>
+            <span class="hero-hint">Tip: druk op <code>/</code> om snel te zoeken</span>
+          </div>
+        </div>
+
+        <aside class="stats-panel" aria-label="Statistieken overzicht">
+          <div class="stat-item">
+            <span class="stat-num">15</span>
+            <span class="stat-label">Nieuwste HTML's</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="statThemes">5</span>
+            <span class="stat-label">Thema's</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">8</span>
+            <span class="stat-label">Nieuw in 2026</span>
+          </div>
+          <div class="stats-footer">
+            <span>Laatst toegevoegd: <strong>Top 2000 Statistiek</strong></span>
+            <span>13 dec 2026</span>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </div>
+
+  <div class="controls-section" id="controlsBar">
+    <div class="container">
+      <div class="controls-top">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Zoek op onderwerp, techniek of bestandsnaam (bijv. Top 2000, HEMA, RDW, Leaflet)..."
+            autocomplete="off"
+          />
+          <button id="searchClear" class="search-clear" type="button" aria-label="Wis zoekopdracht">✕</button>
+        </div>
+
+        <div class="sort-group">
+          <span class="result-count" id="resultCount">15 van 15</span>
+          <select id="sortSelect" class="sort-select" aria-label="Sorteer volgorde">
+            <option value="newest">Nieuwste eerst</option>
+            <option value="oldest">Oudste eerst</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filter op categorie"></div>
+    </div>
+  </div>
+
+  <main class="container grid-section">
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <section class="archive-banner" aria-label="Archief en cursusmateriaal">
+      <div>
+        <h2>Op zoek naar ouder werk of R-cursusmateriaal?</h2>
+        <p>In de repository staan ook eerdere experimenten (zoals Top 2000, MNIST &amp; GTST in 3D) en interactieve R-workshops.</p>
+      </div>
+      <div class="archive-links">
+        <a href="https://longhowlam.github.io/inleidingR/" target="_blank" rel="noopener noreferrer">Inleiding R cursus →</a>
+        <a href="https://longhowlam.github.io/trainees/" target="_blank" rel="noopener noreferrer">Trainee sessies R →</a>
+        <a href="https://github.com/longhowlam/longhowlam.github.io" target="_blank" rel="noopener noreferrer">Alle bestanden op GitHub →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Gehost via GitHub Pages op <a href="https://longhowlam.github.io/">longhowlam.github.io</a></span>
+      <span>Alle 15 links openen direct de live interactieve HTML-pagina</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const BASE_URL = "https://longhowlam.github.io/";
+
+    /**
+     * De 15 meest recente losse HTML-bestanden uit longhowlam.github.io.
+     * Nieuw bestand toevoegen? Plak simpelweg een nieuw object bovenaan deze lijst!
+     */
+    const PROJECTS = [
+      {
+        file: "top2000_dashboard.html",
+        title: "Top 2000 Statistiek (1999–2025)",
+        date: "2026-12-13",
+        dateLabel: "13 dec 2026",
+        category: "Netwerk & Cultuur",
+        catClass: "cat-net",
+        isNew2026: true,
+        viz: "top2000",
+        summary: "Is de Top 2000 elk jaar hetzelfde lijstje? Een statistische duik in 54.000 noteringen uit 27 edities met een interactieve mini-speeltuin voor Jaccard-index, Spearman's ρ, Kendall's τ en RBO, jaarvergelijker en verkenner.",
+        tags: ["Top 2000", "Jaccard & RBO", "Dashboard"],
+        sizeHint: ""
+      },
+      {
+        file: "rdw_gebreken.html",
+        title: "RDW Gebreken per Merk (Top 30)",
+        date: "2026-11-21",
+        dateLabel: "21 nov 2026",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: true,
+        viz: "heatmap",
+        summary: "Welk APK-gebrek komt het vaakst voor bij welk automerk? Verken een eerlijk genormaliseerde heatmap van de top 30 merken, maandelijkse trends en klik door naar modeldetails.",
+        tags: ["RDW", "Heatmap", "Dashboard"],
+        sizeHint: ""
+      },
+      {
+        file: "echt_hema.html",
+        title: "HEMA & Concurrenten — Vergrootglaskaart",
+        date: "2026-11-19",
+        dateLabel: "19 nov 2026",
+        category: "Retail & Geo",
+        catClass: "cat-retail",
+        isNew2026: true,
+        viz: "lens",
+        summary: "Sleep een interactief vergrootglas (tot 5×) over heel Nederland! Gebouwd met Overture Maps-data voor 590 HEMA-winkels, omliggende concurrenten en een dichtheidsoverlay.",
+        tags: ["Overture Maps", "Lens Map", "Geo"],
+        sizeHint: ""
+      },
+      {
+        file: "rdw_fuel_brand_report.html",
+        title: "Nieuwe Personenauto's: Brandstofmix & Merken",
+        date: "2026-11-16",
+        dateLabel: "16 nov 2026",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: true,
+        viz: "fuel",
+        summary: "Hoe snel groeit elektrisch tegenover benzine en diesel? Maandelijkse RDW-cijfers van eerste tenaamstellingen (nov 2025 – okt 2026) met periodefilters, sparklines en top 15 merken.",
+        tags: ["RDW", "Chart.js", "EV vs Benzine"],
+        sizeHint: ""
+      },
+      {
+        file: "hema_vs_kruidvat_map.html",
+        title: "HEMA vs. Kruidvat — Locatiescores in NL",
+        date: "2026-10-07",
+        dateLabel: "7 okt 2026",
+        category: "Retail & Geo",
+        catClass: "cat-retail",
+        isNew2026: true,
+        viz: "pins",
+        summary: "Waar staan de 1.443 winkels van HEMA (blauw) en Kruidvat (rood), en hoe aantrekkelijk is hun plek? Elke stip toont een locatiescore op basis van trekpleisters, horeca, woonoppervlak en voetgangerszones.",
+        tags: ["Leaflet", "Folium", "Retail Geo"],
+        sizeHint: "1,2 MB"
+      },
+      {
+        file: "Action_vs_Hema_articles.html",
+        title: "Action vs. HEMA — Product Clustering Dashboard",
+        date: "2026-07-12",
+        dateLabel: "12 jul 2026",
+        category: "AI & Clustering",
+        catClass: "cat-ai",
+        isNew2026: true,
+        viz: "umap-dash",
+        summary: "Ruim 18.000 producten van Action en HEMA naast elkaar gezet met SigLIP-afbeeldingsembeddings, UMAP, HDBSCAN en Qwen-labels. Inclusief compleet overzicht van 31 gemengde, 30 Action- en 57 HEMA-regio's.",
+        tags: ["SigLIP", "UMAP", "HDBSCAN", "Bokeh"],
+        sizeHint: "~20 MB"
+      },
+      {
+        file: "Hema_vs_Action.html",
+        title: "HEMA vs. Action — 2D UMAP Embeddings Kaart",
+        date: "2026-07-11",
+        dateLabel: "11 jul 2026",
+        category: "AI & Clustering",
+        catClass: "cat-ai",
+        isNew2026: true,
+        viz: "umap",
+        summary: "De puur visuele, schermvullende Bokeh-versie van de Action vs. HEMA productruimte. Zoom direct in op de 2D UMAP-projectie van productfoto's en ontdek waar beide assortimenten overlappen.",
+        tags: ["SigLIP", "UMAP", "Bokeh"],
+        sizeHint: "~20 MB"
+      },
+      {
+        file: "benzine_besparing.html",
+        title: "Rij voorzichtig naar Duitsland — Tankkaart",
+        date: "2026-03-09",
+        dateLabel: "9 mrt 2026",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: true,
+        viz: "border",
+        summary: "Loont het om over de grens te tanken? Stel zelf je tankinhoud, benzineprijs in NL & DE, verbruik en uurloon in — de groene besparingszone op de kaart past zich direct aan.",
+        tags: ["Leaflet", "Calculator", "NL–DE"],
+        sizeHint: ""
+      },
+      {
+        file: "amsterdam_parkeerdichtheid_en_garages.html",
+        title: "Amsterdam: Parkeerdichtheid & Garages",
+        date: "2022-01-01",
+        dateLabel: "1 jan 2022",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: false,
+        viz: "amsterdam",
+        summary: "Interactieve choropleth-kaart van Amsterdam per buurt: bekijk het aantal parkeervakken, inwoners en de parkeerdichtheid, gecombineerd met alle parkeergarages en P+R-locaties.",
+        tags: ["Folium", "Choropleth", "Amsterdam"],
+        sizeHint: "6,2 MB"
+      },
+      {
+        file: "amsterdam_parking.html",
+        title: "Amsterdam: Bevolkingsdichtheid & Parkeren",
+        date: "2021-12-31",
+        dateLabel: "31 dec 2021",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: false,
+        viz: "amsterdam-pop",
+        summary: "Zusterkaart van het Amsterdamse parkeeronderzoek: zet de bevolkingsdichtheid en inwonersaantallen per buurt direct af tegen de ligging en capaciteit van parkeergarages en P+R's.",
+        tags: ["Folium", "Choropleth", "Amsterdam"],
+        sizeHint: "6,6 MB"
+      },
+      {
+        file: "dutchmovieworld_communities.html",
+        title: "De Nederlandse Filmwereld — Communities",
+        date: "2021-06-15",
+        dateLabel: "15 jun 2021",
+        category: "Netwerk & Cultuur",
+        catClass: "cat-net",
+        isNew2026: false,
+        viz: "communities",
+        summary: "Wie hoort bij wie in de Nederlandse cinema? Dit interactieve netwerk van 2.038 acteurs en 262 films kleurt automatisch 101 hechte film-communities uit elkaar.",
+        tags: ["visNetwork", "Communities", "Film"],
+        sizeHint: "1,8 MB"
+      },
+      {
+        file: "dutchmovieworld.html",
+        title: "De Nederlandse Filmwereld — Acteurs & Films",
+        date: "2021-06-15",
+        dateLabel: "15 jun 2021",
+        category: "Netwerk & Cultuur",
+        catClass: "cat-net",
+        isNew2026: false,
+        viz: "network",
+        summary: "Het complete netwerk van 2.300 acteurs en Nederlandse films (3.014 verbindingen), gewogen op centraliteit. Zoek je favoriete acteur op en licht direct twee stappen aan samenwerkingen uit.",
+        tags: ["visNetwork", "Centraliteit", "Film"],
+        sizeHint: "1,8 MB"
+      },
+      {
+        file: "WE_stores_5_10_15_20_minutes.html",
+        title: "WE Fashion Winkels — 5 t/m 20 Min Fietsen",
+        date: "2020-01-10",
+        dateLabel: "10 jan 2020",
+        category: "Retail & Geo",
+        catClass: "cat-retail",
+        isNew2026: false,
+        viz: "isochrone",
+        summary: "Hoe goed bereikbaar zijn de 102 WE Fashion-winkels op de fiets? Een kleurrijke isochronenkaart met 408 berekende fietszones van 5, 10, 15 en 20 minuten via OpenRouteService.",
+        tags: ["Leaflet", "Isochronen", "OpenRouteService"],
+        sizeHint: "2,1 MB"
+      },
+      {
+        file: "iens_drierules.html",
+        title: "Iens Keukencombinaties — Associatieregels",
+        date: "2019-08-20",
+        dateLabel: "20 aug 2019",
+        category: "Food & Data",
+        catClass: "cat-ml",
+        isNew2026: false,
+        viz: "scatter",
+        summary: "Welke restaurantkeukens gaan verrassend vaak samen? Verken 1.000 associatieregels (support vs. lift) in Plotly — van {Indonesisch, Vietnamees} → {Vis} tot {Duurzaam, Hollands} → {Biologisch}.",
+        tags: ["Plotly", "Association Rules", "Iens"],
+        sizeHint: "3,7 MB"
+      },
+      {
+        file: "iens_restnetwerk.html",
+        title: "Iens Restaurantkeukens — Netwerk",
+        date: "2019-08-20",
+        dateLabel: "20 aug 2019",
+        category: "Food & Data",
+        catClass: "cat-ml",
+        isNew2026: false,
+        viz: "foodnet",
+        summary: "Een smakelijk netwerk van 78 verschillende restaurantkeukens en 350 onderlinge koppelingen op basis van Iens-tags, overzichtelijk gegroepeerd in Aziatisch, Frans, Mediterraans, Biologisch en Overig.",
+        tags: ["visNetwork", "Iens", "Netwerk"],
+        sizeHint: "1,4 MB"
+      }
+    ];
+
+    /* Custom mini SVG illustrations for each project type */
+    function renderMiniViz(type) {
+      switch (type) {
+        case "top2000":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="28" y1="22" x2="252" y2="22" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+              <line x1="28" y1="50" x2="252" y2="50" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+              <line x1="28" y1="78" x2="252" y2="78" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+              <path d="M32 24 C74 24 94 34 140 24 C186 16 212 22 248 22" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <path d="M32 48 C74 40 96 66 140 52 C182 38 210 44 248 36" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M32 76 C74 72 104 48 140 66 C180 82 214 60 248 56" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+              <circle cx="32" cy="24" r="4.5" fill="#d97706"/>
+              <circle cx="140" cy="24" r="4.5" fill="#d97706"/>
+              <circle cx="248" cy="22" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              <circle cx="140" cy="52" r="4" fill="#7c3aed"/>
+              <circle cx="248" cy="36" r="4.5" fill="#7c3aed"/>
+              <circle cx="140" cy="66" r="4" fill="#e11d48"/>
+              <circle cx="248" cy="56" r="4.5" fill="#e11d48"/>
+              <text x="234" y="13" fill="#d97706" font-size="10" font-weight="800" font-family="sans-serif">#1</text>
+            </svg>`;
+
+        case "heatmap":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              ${[0,1,2,3,4,5,6,7].map((c) =>
+                [0,1,2,3].map((r) => {
+                  const opacities = [0.16, 0.35, 0.65, 0.92, 0.25, 0.52, 0.82, 0.42];
+                  const op = opacities[(c * 3 + r * 5) % opacities.length];
+                  return `<rect x="${24 + c * 30}" y="${14 + r * 19}" width="24" height="14" rx="4" fill="#d97706" fill-opacity="${op}"/>`;
+                }).join("")
+              ).join("")}
+              <rect x="114" y="33" width="24" height="14" rx="4" stroke="#b45309" stroke-width="2" fill="#f59e0b"/>
+            </svg>`;
+
+        case "lens":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <path d="M32 76 Q80 28 144 48 T250 26" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="4 4"/>
+              <circle cx="62" cy="56" r="4" fill="#e11d48" opacity="0.45"/>
+              <circle cx="88" cy="40" r="4" fill="#e11d48" opacity="0.45"/>
+              <circle cx="212" cy="64" r="4" fill="#e11d48" opacity="0.45"/>
+              <circle cx="230" cy="42" r="4" fill="#0284c7" opacity="0.4"/>
+              <circle cx="144" cy="48" r="32" fill="#e11d48" fill-opacity="0.09" stroke="#e11d48" stroke-width="2.5"/>
+              <circle cx="134" cy="42" r="6" fill="#e11d48"/>
+              <circle cx="155" cy="46" r="5" fill="#e11d48" opacity="0.8"/>
+              <circle cx="144" cy="60" r="4.5" fill="#0284c7"/>
+              <circle cx="149" cy="34" r="4" fill="#f59e0b"/>
+              <line x1="168" y1="71" x2="188" y2="90" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>`;
+
+        case "fuel":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              ${[
+                {x:36, b:38, e:18, d:8},
+                {x:72, b:34, e:24, d:7},
+                {x:108, b:31, e:29, d:6},
+                {x:144, b:28, e:34, d:6},
+                {x:180, b:26, e:39, d:5},
+                {x:216, b:24, e:45, d:5}
+              ].map(bar => `
+                <rect x="${bar.x}" y="${86 - bar.d}" width="24" height="${bar.d}" rx="3" fill="#71717a" opacity="0.55"/>
+                <rect x="${bar.x}" y="${86 - bar.d - bar.b - 2}" width="24" height="${bar.b}" rx="3" fill="#d97706" opacity="0.82"/>
+                <rect x="${bar.x}" y="${86 - bar.d - bar.b - bar.e - 4}" width="24" height="${bar.e}" rx="3" fill="#10b981"/>
+              `).join("")}
+              <path d="M48 34 L84 28 L120 24 L156 20 L192 16 L228 11" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+
+        case "pins":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <path d="M26 78 C72 64 114 26 168 38 C210 47 238 24 258 30" stroke="currentColor" stroke-opacity="0.14" stroke-width="2"/>
+              ${[
+                [52,58,8,"#00a4e4"],[74,42,11,"#e21836"],[98,66,7,"#00a4e4"],
+                [122,36,13,"#e21836"],[146,54,10,"#00a4e4"],[168,30,9,"#e21836"],
+                [188,64,12,"#00a4e4"],[212,44,10,"#e21836"],[234,60,8,"#e21836"],
+                [132,74,7,"#00a4e4"],[164,74,6,"#e21836"]
+              ].map(([cx,cy,r,col]) => `
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2"/>
+                <circle cx="${cx}" cy="${cy}" r="2.5" fill="${col}"/>
+              `).join("")}
+            </svg>`;
+
+        case "umap-dash":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <rect x="18" y="14" width="142" height="72" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.12"/>
+              <circle cx="52" cy="40" r="16" fill="#2563eb" fill-opacity="0.22"/>
+              <circle cx="122" cy="58" r="18" fill="#e11d48" fill-opacity="0.22"/>
+              <circle cx="88" cy="46" r="14" fill="#10b981" fill-opacity="0.24"/>
+              ${[[46,36,"#2563eb"],[56,44,"#2563eb"],[50,48,"#2563eb"],[84,42,"#10b981"],[93,50,"#10b981"],[88,38,"#2563eb"],[118,54,"#e11d48"],[128,60,"#e11d48"],[120,65,"#e11d48"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`).join("")}
+              <rect x="172" y="16" width="90" height="16" rx="5" fill="#10b981" fill-opacity="0.24"/>
+              <rect x="172" y="40" width="76" height="16" rx="5" fill="#2563eb" fill-opacity="0.24"/>
+              <rect x="172" y="64" width="84" height="16" rx="5" fill="#e11d48" fill-opacity="0.24"/>
+            </svg>`;
+
+        case "umap":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <ellipse cx="78" cy="48" rx="34" ry="24" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+              <ellipse cx="146" cy="52" rx="28" ry="22" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+              <ellipse cx="206" cy="46" rx="34" ry="24" fill="#e11d48" fill-opacity="0.14" stroke="#e11d48" stroke-dasharray="3 3" stroke-opacity="0.5"/>
+              ${[
+                [64,42,"#2563eb"],[76,36,"#2563eb"],[86,52,"#2563eb"],[72,58,"#2563eb"],[92,42,"#2563eb"],
+                [136,46,"#2563eb"],[148,56,"#e11d48"],[154,44,"#10b981"],[142,60,"#10b981"],
+                [194,40,"#e11d48"],[208,36,"#e11d48"],[218,52,"#e11d48"],[200,56,"#e11d48"],[224,42,"#e11d48"]
+              ].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}"/>`).join("")}
+            </svg>`;
+
+        case "border":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <path d="M168 10 C158 34 176 58 160 92" stroke="#18181b" stroke-opacity="0.45" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <path d="M110 10 C100 34 118 58 102 92 L160 92 C176 58 158 34 168 10 Z" fill="#10b981" fill-opacity="0.22"/>
+              <text x="58" y="54" fill="currentColor" fill-opacity="0.45" font-size="13" font-weight="800" font-family="sans-serif">NL</text>
+              <text x="206" y="54" fill="currentColor" fill-opacity="0.45" font-size="13" font-weight="800" font-family="sans-serif">DE</text>
+              <circle cx="136" cy="50" r="14" fill="#10b981" fill-opacity="0.9"/>
+              <text x="136" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="sans-serif">€</text>
+            </svg>`;
+
+        case "amsterdam":
+        case "amsterdam-pop":
+          const tone = type === "amsterdam" ? "#d97706" : "#0284c7";
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <polygon points="50,30 110,16 124,52 68,66" fill="${tone}" fill-opacity="0.2"/>
+              <polygon points="110,16 176,20 166,58 124,52" fill="${tone}" fill-opacity="0.5"/>
+              <polygon points="176,20 232,36 218,74 166,58" fill="${tone}" fill-opacity="0.32"/>
+              <polygon points="68,66 124,52 166,58 148,88 86,86" fill="${tone}" fill-opacity="0.72"/>
+              <circle cx="104" cy="36" r="5" fill="#18181b" stroke="#fff" stroke-width="2"/>
+              <circle cx="152" cy="46" r="5" fill="#18181b" stroke="#fff" stroke-width="2"/>
+              <circle cx="196" cy="56" r="5" fill="#18181b" stroke="#fff" stroke-width="2"/>
+              <circle cx="122" cy="72" r="5" fill="#18181b" stroke="#fff" stroke-width="2"/>
+            </svg>`;
+
+        case "communities":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="72" y1="36" x2="98" y2="54" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.8"/>
+              <line x1="72" y1="36" x2="54" y2="62" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.8"/>
+              <line x1="98" y1="54" x2="146" y2="46" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5"/>
+              <line x1="146" y1="46" x2="168" y2="28" stroke="#ec4899" stroke-opacity="0.5" stroke-width="1.8"/>
+              <line x1="146" y1="46" x2="164" y2="72" stroke="#ec4899" stroke-opacity="0.5" stroke-width="1.8"/>
+              <line x1="168" y1="28" x2="218" y2="48" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5"/>
+              <line x1="218" y1="48" x2="236" y2="30" stroke="#0ea5e9" stroke-opacity="0.5" stroke-width="1.8"/>
+              <line x1="218" y1="48" x2="232" y2="70" stroke="#0ea5e9" stroke-opacity="0.5" stroke-width="1.8"/>
+              <circle cx="72" cy="36" r="9" fill="#7c3aed"/>
+              <circle cx="98" cy="54" r="6" fill="#7c3aed" opacity="0.8"/>
+              <circle cx="54" cy="62" r="6" fill="#7c3aed" opacity="0.7"/>
+              <circle cx="146" cy="46" r="10" fill="#ec4899"/>
+              <circle cx="168" cy="28" r="6" fill="#ec4899" opacity="0.8"/>
+              <circle cx="164" cy="72" r="6" fill="#ec4899" opacity="0.75"/>
+              <circle cx="218" cy="48" r="9" fill="#0ea5e9"/>
+              <circle cx="236" cy="30" r="5.5" fill="#0ea5e9" opacity="0.8"/>
+              <circle cx="232" cy="70" r="6" fill="#0ea5e9" opacity="0.75"/>
+            </svg>`;
+
+        case "network":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              ${[
+                [140,50,64,28],[140,50,76,74],[140,50,214,28],[140,50,204,76],
+                [140,50,118,22],[140,50,174,24],[140,50,140,84],[64,28,118,22],[214,28,174,24]
+              ].map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-opacity="0.35" stroke-width="1.8"/>`).join("")}
+              <circle cx="140" cy="50" r="13" fill="#7c3aed"/>
+              <circle cx="64" cy="28" r="7" fill="#a78bfa"/>
+              <circle cx="76" cy="74" r="8" fill="#a78bfa"/>
+              <circle cx="214" cy="28" r="8" fill="#a78bfa"/>
+              <circle cx="204" cy="76" r="7" fill="#a78bfa"/>
+              <circle cx="118" cy="22" r="5.5" fill="#c4b5fd"/>
+              <circle cx="174" cy="24" r="5.5" fill="#c4b5fd"/>
+              <circle cx="140" cy="84" r="6" fill="#c4b5fd"/>
+            </svg>`;
+
+        case "isochrone":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <ellipse cx="140" cy="50" rx="92" ry="40" fill="#10b981" fill-opacity="0.11" stroke="#10b981" stroke-opacity="0.45"/>
+              <ellipse cx="140" cy="50" rx="68" ry="30" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.6"/>
+              <ellipse cx="140" cy="50" rx="44" ry="20" fill="#10b981" fill-opacity="0.19" stroke="#059669" stroke-opacity="0.75"/>
+              <ellipse cx="140" cy="50" rx="22" ry="11" fill="#059669" fill-opacity="0.28" stroke="#059669"/>
+              <circle cx="140" cy="50" r="5" fill="#e11d48" stroke="#fff" stroke-width="2"/>
+            </svg>`;
+
+        case "scatter":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="34" y1="84" x2="250" y2="84" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
+              <line x1="34" y1="14" x2="34" y2="84" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5"/>
+              ${[
+                [56,22,"#ef4444",5.5],[70,30,"#f97316",5],[82,36,"#f97316",4.5],[98,46,"#f59e0b",4.5],
+                [116,52,"#10b981",4],[136,58,"#10b981",4],[158,64,"#10b981",4],[182,69,"#059669",3.8],
+                [210,74,"#059669",3.5],[234,76,"#059669",3.5],[62,40,"#f59e0b",4],[88,56,"#10b981",3.8]
+              ].map(([x,y,c,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="0.85"/>`).join("")}
+            </svg>`;
+
+        case "foodnet":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="90" y1="48" x2="144" y2="34" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.6"/>
+              <line x1="90" y1="48" x2="140" y2="68" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.6"/>
+              <line x1="144" y1="34" x2="196" y2="48" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.6"/>
+              <line x1="140" y1="68" x2="196" y2="48" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.6"/>
+              <line x1="90" y1="48" x2="54" y2="30" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.6"/>
+              <line x1="196" y1="48" x2="232" y2="32" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.6"/>
+              <circle cx="90" cy="48" r="10" fill="#ef4444"/>
+              <circle cx="54" cy="30" r="6" fill="#ef4444" opacity="0.75"/>
+              <circle cx="144" cy="34" r="9" fill="#10b981"/>
+              <circle cx="140" cy="68" r="8" fill="#3b82f6"/>
+              <circle cx="196" cy="48" r="10" fill="#f59e0b"/>
+              <circle cx="232" cy="32" r="6" fill="#f59e0b" opacity="0.75"/>
+            </svg>`;
+
+        case "tree":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="140" y1="22" x2="88" y2="52" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <line x1="140" y1="22" x2="192" y2="52" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <line x1="88" y1="52" x2="60" y2="80" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <line x1="88" y1="52" x2="116" y2="80" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <line x1="192" y1="52" x2="164" y2="80" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <line x1="192" y1="52" x2="220" y2="80" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"/>
+              <circle cx="140" cy="22" r="10" fill="#f43f5e" opacity="0.85"/>
+              <circle cx="88" cy="52" r="8.5" fill="#10b981" opacity="0.85"/>
+              <circle cx="192" cy="52" r="8.5" fill="#3b82f6" opacity="0.85"/>
+              <rect x="52" y="72" width="16" height="16" rx="4" fill="#64748b"/>
+              <rect x="108" y="72" width="16" height="16" rx="4" fill="#10b981"/>
+              <rect x="156" y="72" width="16" height="16" rx="4" fill="#64748b"/>
+              <rect x="212" y="72" width="16" height="16" rx="4" fill="#10b981"/>
+            </svg>`;
+      }
+      return "";
+    }
+
+    /* State */
+    let activeCategory = "Alles";
+    let searchQuery = "";
+    let sortMode = "newest";
+    let toastTimer = null;
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const filterPills = document.getElementById("filterPills");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const sortSelect = document.getElementById("sortSelect");
+    const resultCount = document.getElementById("resultCount");
+    const surpriseBtn = document.getElementById("surpriseBtn");
+    const toastEl = document.getElementById("toast");
+    const controlsBar = document.getElementById("controlsBar");
+
+    /* Categories */
+    const categories = ["Alles", ...Array.from(new Set(PROJECTS.map(p => p.category)))];
+    document.getElementById("statThemes").textContent = String(categories.length - 1);
+
+    function renderPills() {
+      filterPills.innerHTML = categories.map(cat => {
+        const count = cat === "Alles"
+          ? PROJECTS.length
+          : PROJECTS.filter(p => p.category === cat).length;
+        const isActive = cat === activeCategory;
+        return `
+          <button
+            class="pill ${isActive ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            data-cat="${cat}"
+          >
+            <span>${cat}</span>
+            <span class="pill-count">${count}</span>
+          </button>`;
+      }).join("");
+
+      filterPills.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderPills();
+          renderCards();
+        });
+      });
+    }
+
+    function getFilteredProjects() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = PROJECTS.map((p, idx) => ({ ...p, rank: idx + 1 }));
+
+      if (activeCategory !== "Alles") {
+        list = list.filter(p => p.category === activeCategory);
+      }
+
+      if (q) {
+        list = list.filter(p => {
+          const hay = [p.title, p.summary, p.file, p.category, p.dateLabel, ...p.tags].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (sortMode === "oldest") {
+        list.reverse();
+      }
+
+      return list;
+    }
+
+    function renderCards() {
+      const list = getFilteredProjects();
+      resultCount.textContent = `${list.length} van ${PROJECTS.length}`;
+
+      if (!list.length) {
+        cardsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>Geen visualisaties gevonden</h3>
+            <p>Probeer een andere zoekterm of kies een ander thema.</p>
+            <button class="empty-reset" type="button" id="resetFiltersBtn">Toon alle 15 visualisaties</button>
+          </div>`;
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+          activeCategory = "Alles";
+          searchQuery = "";
+          searchInput.value = "";
+          searchClear.classList.remove("visible");
+          renderPills();
+          renderCards();
+        });
+        return;
+      }
+
+      cardsGrid.innerHTML = list.map(p => {
+        const url = BASE_URL + p.file;
+        return `
+          <article class="card" data-file="${p.file}">
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="card-visual" aria-label="Open ${p.title}">
+              <span class="card-rank">#${String(p.rank).padStart(2, "0")}</span>
+              ${p.isNew2026 ? '<span class="badge-new">✨ 2026</span>' : ""}
+              ${p.sizeHint ? `<span class="badge-size" title="Bestandsgrootte interactieve pagina">${p.sizeHint}</span>` : ""}
+              ${renderMiniViz(p.viz)}
+            </a>
+
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="cat-tag ${p.catClass}">${p.category}</span>
+                <time class="card-date" datetime="${p.date}">${p.dateLabel}</time>
+              </div>
+              <h2 class="card-title">
+                <a href="${url}" target="_blank" rel="noopener noreferrer">${p.title}</a>
+              </h2>
+              <p class="card-desc">${p.summary}</p>
+              <div class="card-tags">
+                ${p.tags.map(t => `<span class="tech-tag">${t}</span>`).join("")}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <a class="open-link" href="${url}" target="_blank" rel="noopener noreferrer">
+                <span>Open visualisatie</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </a>
+              <div class="footer-right">
+                <span class="file-pill" title="${p.file}">${p.file}</span>
+                <button class="copy-btn" type="button" data-url="${url}" title="Kopieer link" aria-label="Kopieer link naar ${p.title}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      cardsGrid.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const url = btn.dataset.url;
+          try {
+            await navigator.clipboard.writeText(url);
+            btn.classList.add("copied");
+            showToast("Link gekopieerd naar klembord!");
+            setTimeout(() => btn.classList.remove("copied"), 1400);
+          } catch {
+            showToast(url);
+          }
+        });
+      });
+    }
+
+    function showToast(htmlContent) {
+      toastEl.innerHTML = htmlContent;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 4200);
+    }
+
+    /* Search & Sort events */
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      searchClear.classList.toggle("visible", searchQuery.length > 0);
+      renderCards();
+    });
+
+    searchClear.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      searchClear.classList.remove("visible");
+      searchInput.focus();
+      renderCards();
+    });
+
+    sortSelect.addEventListener("change", e => {
+      sortMode = e.target.value;
+      renderCards();
+    });
+
+    /* Keyboard shortcut "/" to focus search */
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && document.activeElement !== searchInput && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.blur();
+      }
+    });
+
+    /* Surprise me button */
+    surpriseBtn.addEventListener("click", () => {
+      let pool = getFilteredProjects();
+      if (!pool.length) {
+        activeCategory = "Alles";
+        searchQuery = "";
+        searchInput.value = "";
+        searchClear.classList.remove("visible");
+        renderPills();
+        renderCards();
+        pool = getFilteredProjects();
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const card = cardsGrid.querySelector(`[data-file="${CSS.escape(pick.file)}"]`);
+      if (card) {
+        cardsGrid.querySelectorAll(".card.spotlight").forEach(el => el.classList.remove("spotlight"));
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        void card.offsetWidth;
+        card.classList.add("spotlight");
+      }
+      showToast(`🎲 Tip: <span>${pick.title}</span> <a href="${BASE_URL + pick.file}" target="_blank" rel="noopener noreferrer">Open nu →</a>`);
+    });
+
+    /* Sticky controls border on scroll */
+    window.addEventListener("scroll", () => {
+      controlsBar.classList.toggle("scrolled", window.scrollY > 220);
+    }, { passive: true });
+
+    /* Dark / Light theme toggle */
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Licht";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Donker";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("lhl-theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("lhl-theme", next);
+      applyTheme(next);
+    });
+
+    /* Initial render */
+    renderPills();
+    renderCards();
+  </script>
+</body>
+</html>
