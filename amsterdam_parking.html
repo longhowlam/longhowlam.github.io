@@ -1,123 +1,1394 @@
 <!DOCTYPE html>
-<head>    
+<html lang="nl">
+<head>
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Inwoners &amp; Parkeergarages in Amsterdam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
         <script>
             L_NO_TOUCH = false;
             L_DISABLE_3D = false;
         </script>
-    
-    <style>html, body {width: 100%;height: 100%;margin: 0;padding: 0;}</style>
-    <style>#map {position:absolute;top:0;bottom:0;right:0;left:0;}</style>
+
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.5/d3.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.css"/>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css"/>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
-    
-            <meta name="viewport" content="width=device-width,
-                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <style>
-                #map_5b4cae5325b245b499812b1c6f787583 {
-                    position: relative;
-                    width: 1000.0px;
-                    height: 800.0px;
-                    left: 0.0%;
-                    top: 0.0%;
-                }
-            </style>
-        
-    
-                    <style>
-                        .foliumtooltip {
-                            
-                        }
-                       .foliumtooltip table{
-                            margin: auto;
-                        }
-                        .foliumtooltip tr{
-                            text-align: left;
-                        }
-                        .foliumtooltip th{
-                            padding: 2px; padding-right: 8px;
-                        }
-                    </style>
-            
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.5/d3.min.js"></script>
-    
-                    <style>
-                        .foliumtooltip {
-                            
-                        }
-                       .foliumtooltip table{
-                            margin: auto;
-                        }
-                        .foliumtooltip tr{
-                            text-align: left;
-                        }
-                        .foliumtooltip th{
-                            padding: 2px; padding-right: 8px;
-                        }
-                    </style>
-            
-    
-                    <style>
-                        .foliumpopup {
-                            margin: auto;
-                        }
-                       .foliumpopup table{
-                            margin: auto;
-                        }
-                        .foliumpopup tr{
-                            text-align: left;
-                        }
-                        .foliumpopup th{
-                            padding: 2px; padding-right: 8px;
-                        }
-                    </style>
-            
-    
-                    <style>
-                        .foliumtooltip {
-                            
-                        }
-                       .foliumtooltip table{
-                            margin: auto;
-                        }
-                        .foliumtooltip tr{
-                            text-align: left;
-                        }
-                        .foliumtooltip th{
-                            padding: 2px; padding-right: 8px;
-                        }
-                    </style>
-            
-    
-                    <style>
-                        .foliumpopup {
-                            margin: auto;
-                        }
-                       .foliumpopup table{
-                            margin: auto;
-                        }
-                        .foliumpopup tr{
-                            text-align: left;
-                        }
-                        .foliumpopup th{
-                            padding: 2px; padding-right: 8px;
-                        }
-                    </style>
-            
+
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-subtle: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-red: #dc2626;
+            --accent-red-soft: #fef2f2;
+            --accent-green: #16a34a;
+            --accent-green-soft: #f0fdf4;
+            --accent-teal: #0d9488;
+            --accent-indigo: #4f46e5;
+            --accent-indigo-soft: #eef2ff;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .map-stage {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 100%;
+            background: #e2e8f0;
+        }
+
+        #map_5b4cae5325b245b499812b1c6f787583 {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+        }
+
+        .map-reset-btn {
+            position: absolute;
+            bottom: 34px;
+            left: 12px;
+            z-index: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .map-reset-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+        }
+
+        /* Floating D3 Legend on Map */
+        .legend.leaflet-control {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            border-radius: 10px;
+            padding: 6px 8px 2px 8px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+        }
+
+        .legend.leaflet-control svg text {
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            fill: #334155;
+        }
+
+        .legend.leaflet-control svg .caption {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #0f172a;
+        }
+
+        .legend.leaflet-control svg .domain {
+            fill: none;
+            stroke: #94a3b8;
+        }
+
+        /* Tooltips & Popups */
+        .foliumtooltip {
+            background: rgba(15, 23, 42, 0.94) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 10px !important;
+            color: #f8fafc !important;
+            padding: 8px 12px !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28) !important;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .foliumtooltip.leaflet-tooltip-top::before { border-top-color: rgba(15, 23, 42, 0.94); }
+        .foliumtooltip.leaflet-tooltip-bottom::before { border-bottom-color: rgba(15, 23, 42, 0.94); }
+        .foliumtooltip.leaflet-tooltip-left::before { border-left-color: rgba(15, 23, 42, 0.94); }
+        .foliumtooltip.leaflet-tooltip-right::before { border-right-color: rgba(15, 23, 42, 0.94); }
+
+        .foliumtooltip .tt-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            padding-bottom: 4px;
+        }
+
+        .foliumtooltip table {
+            margin: 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .foliumtooltip tr {
+            text-align: left;
+        }
+
+        .foliumtooltip th {
+            padding: 2px 10px 2px 0;
+            font-size: 11px;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+
+        .foliumtooltip td {
+            padding: 2px 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: #f8fafc;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .foliumpopup .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+            border: 1px solid var(--border-subtle);
+            padding: 2px;
+        }
+
+        .foliumpopup .leaflet-popup-content {
+            margin: 12px 14px;
+            font-family: 'Inter', sans-serif;
+            min-width: 210px;
+            max-width: 280px;
+        }
+
+        .popup-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-bottom: 4px;
+        }
+
+        .popup-badge.car {
+            background: var(--accent-red-soft);
+            color: var(--accent-red);
+        }
+
+        .popup-badge.bike {
+            background: var(--accent-green-soft);
+            color: var(--accent-green);
+        }
+
+        .popup-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .popup-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            margin-top: 6px;
+        }
+
+        .popup-meta div {
+            margin-bottom: 3px;
+        }
+
+        .popup-meta i {
+            width: 15px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-right: 4px;
+        }
+
+        .popup-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .popup-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Right Sidebar */
+        .info-sidebar {
+            width: 425px;
+            min-width: 360px;
+            max-width: 445px;
+            height: 100%;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-subtle);
+            box-shadow: -8px 0 30px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            z-index: 900;
+        }
+
+        .sidebar-hero {
+            position: relative;
+            padding: 22px 22px 18px 22px;
+            background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #1e1b4b 100%);
+            color: #ffffff;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-hero::after {
+            content: "";
+            position: absolute;
+            right: -32px;
+            top: -32px;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(253, 231, 37, 0.25) 0%, rgba(33, 145, 140, 0.14) 55%, transparent 72%);
+            pointer-events: none;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .amsterdam-xxx {
+            display: inline-flex;
+            align-items: center;
+            background: #dc2626;
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+        }
+
+        .sidebar-hero h1 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .sidebar-hero p {
+            margin: 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .sidebar-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 18px 20px 26px 20px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .section-block {
+            margin-bottom: 20px;
+        }
+
+        .section-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        /* Sister-map Banner */
+        .sister-card {
+            display: block;
+            text-decoration: none !important;
+            background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+            border: 1px solid rgba(79, 70, 229, 0.24);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text-primary);
+            transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sister-card:hover {
+            transform: translateY(-1px);
+            border-color: rgba(79, 70, 229, 0.5);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+            color: var(--text-primary);
+        }
+
+        .sister-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-indigo);
+            margin-bottom: 4px;
+        }
+
+        .sister-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .sister-desc {
+            font-size: 11.8px;
+            line-height: 1.48;
+            color: var(--text-secondary);
+        }
+
+        /* Search box */
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap .fa-search {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 32px 9px 34px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            font-size: 13px;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 13px;
+            display: none;
+            padding: 4px;
+        }
+
+        .search-results {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 5px);
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+            z-index: 1000;
+            max-height: 230px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12.5px;
+            transition: background 0.12s ease;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item:hover {
+            background: #f8fafc;
+        }
+
+        .search-result-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .search-result-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-tag {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        /* Filter Cards & Switches */
+        .filter-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .filter-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .filter-card.active-car {
+            background: #ffffff;
+            border-color: rgba(220, 38, 38, 0.28);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-card.active-bike {
+            background: #ffffff;
+            border-color: rgba(22, 163, 74, 0.28);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-card.active-density {
+            background: #ffffff;
+            border-color: rgba(13, 148, 136, 0.28);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .filter-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .filter-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .filter-icon.car {
+            background: var(--accent-red-soft);
+            color: var(--accent-red);
+        }
+
+        .filter-icon.bike {
+            background: var(--accent-green-soft);
+            color: var(--accent-green);
+        }
+
+        .filter-icon.density {
+            background: linear-gradient(135deg, #440154 0%, #21918c 55%, #fde725 100%);
+            color: #ffffff;
+        }
+
+        .filter-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .filter-subtitle {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .count-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        .count-pill.car {
+            background: var(--accent-red-soft);
+            color: var(--accent-red);
+        }
+
+        .count-pill.bike {
+            background: var(--accent-green-soft);
+            color: var(--accent-green);
+        }
+
+        .count-pill.off {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.2s ease;
+            border-radius: 999px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.2s ease;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+        }
+
+        .switch input:checked + .slider.car { background-color: var(--accent-red); }
+        .switch input:checked + .slider.bike { background-color: var(--accent-green); }
+        .switch input:checked + .slider.density { background-color: var(--accent-teal); }
+        .switch input:checked + .slider:before { transform: translateX(18px); }
+
+        .subfilter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px dashed var(--border-subtle);
+            transition: opacity 0.15s ease;
+        }
+
+        .subfilter-row.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        .chip-btn {
+            border: 1px solid var(--border-subtle);
+            background: #f8fafc;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-btn:hover {
+            border-color: #94a3b8;
+            color: var(--text-primary);
+        }
+
+        .chip-btn.active {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: #ffffff;
+        }
+
+        .chip-btn.teal.active {
+            background: var(--accent-teal);
+            border-color: var(--accent-teal);
+            color: #ffffff;
+        }
+
+        /* Opacity slider */
+        .opacity-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 9px;
+            padding-top: 9px;
+            border-top: 1px dashed var(--border-subtle);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .opacity-row.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        .opacity-row span {
+            white-space: nowrap;
+        }
+
+        .opacity-row input[type="range"] {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            accent-color: var(--accent-teal);
+            cursor: pointer;
+        }
+
+        /* Basemap Picker */
+        .basemap-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .basemap-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 6px 7px 6px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+        }
+
+        .basemap-btn:hover {
+            border-color: #94a3b8;
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .basemap-btn.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+        }
+
+        .basemap-swatch {
+            width: 100%;
+            height: 22px;
+            border-radius: 5px;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+        }
+
+        .basemap-swatch.pdok-gray { background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 60%, #94a3b8 100%); }
+        .basemap-swatch.pdok-std { background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #fed7aa 100%); }
+        .basemap-swatch.pdok-pastel { background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 50%, #fef9c3 100%); }
+        .basemap-swatch.pdok-aero { background: linear-gradient(135deg, #14532d 0%, #1e3a5f 55%, #3f6212 100%); }
+        .basemap-swatch.esri-dark { background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%); }
+        .basemap-swatch.esri-street { background: linear-gradient(135deg, #fef3c7 0%, #d1fae5 50%, #bfdbfe 100%); }
+
+        .basemap-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        .basemap-sub {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+        }
+
+        .kpi-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 11px 12px;
+        }
+
+        .kpi-value {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .kpi-note {
+            font-size: 10.5px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* Spotlight Card */
+        .spotlight-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .spotlight-empty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .spotlight-empty i {
+            font-size: 18px;
+            color: var(--accent-teal);
+            flex-shrink: 0;
+        }
+
+        .spotlight-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .spotlight-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .spotlight-pin {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #0f766e;
+            background: #ccfbf1;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .spotlight-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .spot-metric {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 6px;
+            text-align: center;
+        }
+
+        .spot-metric-val {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .spot-metric-lbl {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .density-meter-track {
+            position: relative;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #440154 0%, #3b528b 25%, #21918c 50%, #5ec962 75%, #fde725 100%);
+            margin: 6px 0 4px 0;
+        }
+
+        .density-meter-avg {
+            position: absolute;
+            top: -3px;
+            bottom: -3px;
+            width: 2px;
+            background: #0f172a;
+            opacity: 0.45;
+        }
+
+        .density-meter-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #0f172a;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+            transition: left 0.2s ease;
+        }
+
+        .density-meter-caption {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
+        /* Explanation Card */
+        .explain-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .explain-card p {
+            margin: 0 0 9px 0;
+        }
+
+        .explain-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .viridis-bar {
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #440154 0%, #414487 20%, #2a788e 40%, #22a884 60%, #7ad151 80%, #fde725 100%);
+            margin: 9px 0 5px 0;
+        }
+
+        .viridis-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 9px;
+        }
+
+        /* Clickable Highlights */
+        .highlights-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .highlight-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+
+        .highlight-box-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 7px;
+        }
+
+        .dot-swatch {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            text-align: left;
+            background: #ffffff;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 5px 7px;
+            margin-bottom: 5px;
+            font-size: 11.5px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .highlight-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight-item:hover {
+            border-color: #94a3b8;
+            transform: translateX(2px);
+        }
+
+        .highlight-item-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 600;
+        }
+
+        .highlight-item-val {
+            font-weight: 700;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .sidebar-footer strong {
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 920px) {
+            html, body { overflow: auto; }
+            .app-shell { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+            .map-stage { height: 62vh; min-height: 420px; flex: none; }
+            .info-sidebar { width: 100%; min-width: 0; max-width: none; height: auto; border-left: none; border-top: 1px solid var(--border-subtle); }
+            .sidebar-scroll { overflow-y: visible; }
+        }
+    </style>
 </head>
-<body>    
-    
-            <div class="folium-map" id="map_5b4cae5325b245b499812b1c6f787583" ></div>
-        
+<body>
+    <div class="app-shell">
+        <main class="map-stage">
+            <div class="folium-map" id="map_5b4cae5325b245b499812b1c6f787583"></div>
+            <button type="button" class="map-reset-btn" id="btn-reset-view" title="Zoom terug naar heel Amsterdam">
+                <i class="fa fa-compress"></i> Heel Amsterdam
+            </button>
+        </main>
+
+        <aside class="info-sidebar" aria-label="Kaartuitleg en filters">
+            <header class="sidebar-hero">
+                <div class="hero-kicker">
+                    <span class="amsterdam-xxx">XXX</span>
+                    <span>Amsterdam Open Data &amp; CBS 2021</span>
+                </div>
+                <h1>Inwoners &amp; Parkeergarages</h1>
+                <p>Waar wonen de meeste Amsterdammers en hoe verhouden die buurten zich tot de 66 autogarages en 33 fietsenstallingen?</p>
+            </header>
+
+            <div class="sidebar-scroll">
+                <!-- Zoekfunctie -->
+                <section class="section-block">
+                    <div class="search-wrap">
+                        <i class="fa fa-search"></i>
+                        <input type="text" id="map-search" class="search-input" placeholder="Zoek buurt, parkeer- of fietsgarage..." autocomplete="off" />
+                        <button type="button" id="search-clear" class="search-clear" aria-label="Wis zoekopdracht">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                        <div id="search-results" class="search-results"></div>
+                    </div>
+                </section>
+
+                <!-- Relatie met zusterkaart -->
+                <section class="section-block">
+                    <a class="sister-card" href="amsterdam_parkeerdichtheid_en_garages.html">
+                        <div class="sister-kicker"><i class="fa fa-exchange"></i> Tweeluik &middot; Vervolgkaart</div>
+                        <div class="sister-title-row">
+                            <span>Bekijk ook: Parkeerdichtheid per buurt</span>
+                            <i class="fa fa-arrow-right"></i>
+                        </div>
+                        <div class="sister-desc">
+                            Deze kaart toont de <strong>vraagkant</strong> (inwoners &amp; bevolkingsdichtheid naast de 99 garages). De zusterkaart <strong>amsterdam_parkeerdichtheid_en_garages.html</strong> toont de <strong>aanbodkant</strong>: hoeveel straatparkeervakken per inwoner beschikbaar zijn naast exact dezelfde garages.
+                        </div>
+                    </a>
+                </section>
+
+                <!-- Interactieve Filters -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-sliders"></i> Kaartlagen &amp; Filters</span>
+                        <span id="visible-markers-summary">99 locaties actief</span>
+                    </div>
+
+                    <div class="filter-stack">
+                        <!-- Parkeergarages -->
+                        <div class="filter-card active-car" id="card-car">
+                            <label class="filter-row" for="toggle-car-garages">
+                                <div class="filter-info">
+                                    <div class="filter-icon car"><i class="fa fa-car"></i></div>
+                                    <div>
+                                        <div class="filter-title">
+                                            Parkeergarages
+                                            <span class="count-pill car" id="badge-car-count">66</span>
+                                        </div>
+                                        <div class="filter-subtitle">Parkeergarages, commercieel &amp; P+R</div>
+                                    </div>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-car-garages" checked />
+                                    <span class="slider car"></span>
+                                </span>
+                            </label>
+                            <div class="subfilter-row" id="car-type-chips">
+                                <button type="button" class="chip-btn active" data-car-type="ALL">Alle (66)</button>
+                                <button type="button" class="chip-btn" data-car-type="CommercieleParkeergarage">Commercieel (30)</button>
+                                <button type="button" class="chip-btn" data-car-type="Parkeergarage">Gemeentelijk (25)</button>
+                                <button type="button" class="chip-btn" data-car-type="P+R">P+R (10)</button>
+                            </div>
+                        </div>
+
+                        <!-- Fietsgarages -->
+                        <div class="filter-card active-bike" id="card-bike">
+                            <label class="filter-row" for="toggle-bike-garages">
+                                <div class="filter-info">
+                                    <div class="filter-icon bike"><i class="fa fa-bicycle"></i></div>
+                                    <div>
+                                        <div class="filter-title">
+                                            Fietsgarages &amp; stallingen
+                                            <span class="count-pill bike" id="badge-bike-count">33</span>
+                                        </div>
+                                        <div class="filter-subtitle">Bewaakte en gemeentelijke fietspunten</div>
+                                    </div>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-bike-garages" checked />
+                                    <span class="slider bike"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Buurtlaag (Inwoners / Bevolkingsdichtheid) -->
+                        <div class="filter-card active-density" id="card-density">
+                            <label class="filter-row" for="toggle-density-layer">
+                                <div class="filter-info">
+                                    <div class="filter-icon density"><i class="fa fa-users"></i></div>
+                                    <div>
+                                        <div class="filter-title">Buurtkleuren (CBS 2021)</div>
+                                        <div class="filter-subtitle">394 buurten op inwoners of dichtheid</div>
+                                    </div>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-density-layer" checked />
+                                    <span class="slider density"></span>
+                                </span>
+                            </label>
+                            <div class="subfilter-row" id="metric-chips">
+                                <button type="button" class="chip-btn teal active" data-metric="AANT_INW">Aantal inwoners</button>
+                                <button type="button" class="chip-btn teal" data-metric="BEV_DICHTH">Bevolkingsdichtheid (inw/km&sup2;)</button>
+                            </div>
+                            <div class="opacity-row" id="opacity-control">
+                                <span>Dekking kleur</span>
+                                <input type="range" id="density-opacity" min="15" max="85" value="50" />
+                                <span id="opacity-val">50%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Achtergrondkaart kiezen -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-globe"></i> Achtergrondkaart</span>
+                        <span id="active-basemap-label">PDOK Grijs</span>
+                    </div>
+                    <div class="basemap-grid" id="basemap-picker">
+                        <button type="button" class="basemap-btn active" data-basemap="pdok_grijs">
+                            <span class="basemap-swatch pdok-gray"></span>
+                            <span class="basemap-name">PDOK Grijs</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_standaard">
+                            <span class="basemap-swatch pdok-std"></span>
+                            <span class="basemap-name">PDOK NL</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_pastel">
+                            <span class="basemap-swatch pdok-pastel"></span>
+                            <span class="basemap-name">PDOK Pastel</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_luchtfoto">
+                            <span class="basemap-swatch pdok-aero"></span>
+                            <span class="basemap-name">Luchtfoto</span>
+                            <span class="basemap-sub">PDOK HR</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="esri_dark">
+                            <span class="basemap-swatch esri-dark"></span>
+                            <span class="basemap-name">Donker</span>
+                            <span class="basemap-sub">Esri Dark</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="esri_street">
+                            <span class="basemap-swatch esri-street"></span>
+                            <span class="basemap-name">Stratenkaart</span>
+                            <span class="basemap-sub">Esri Street</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Live Buurt Inspector -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-crosshairs"></i> Buurt-inspectie</span>
+                        <span>Beweeg over of klik op een buurt</span>
+                    </div>
+                    <div class="spotlight-card" id="buurt-spotlight">
+                        <div class="spotlight-empty">
+                            <i class="fa fa-hand-pointer-o"></i>
+                            <div>Beweeg je muis over een buurt op de kaart om direct het inwonertal, de bevolkingsdichtheid en het aantal huishoudens te bekijken.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Kerncijfers -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-bar-chart"></i> Kerncijfers Amsterdam</span>
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-value">867.515</div>
+                            <div class="kpi-label">Inwoners (CBS 2021)</div>
+                            <div class="kpi-note">Over 394 buurten</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">2.202</div>
+                            <div class="kpi-label">Gem. inwoners / buurt</div>
+                            <div class="kpi-note">Gem. 13.370 inw/km&sup2;</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">66</div>
+                            <div class="kpi-label">Autogarages &amp; P+R</div>
+                            <div class="kpi-note">Rode auto-markers</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">33</div>
+                            <div class="kpi-label">Fietsenstallingen</div>
+                            <div class="kpi-note">Groene fiets-markers</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Uitleg & Relatie -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-info-circle"></i> Uitleg &amp; samenhang</span>
+                    </div>
+                    <div class="explain-card">
+                        <p>Deze kaart brengt het <strong>aantal inwoners per Amsterdamse buurt</strong> (CBS 2021) in beeld, gecombineerd met alle openbare parkeer- en fietsgarages. Met de knoppen hierboven kun je ook schakelen naar <strong>bevolkingsdichtheid</strong> (inwoners per km&sup2;).</p>
+                        <div class="viridis-bar"></div>
+                        <div class="viridis-labels" id="sidebar-legend-labels">
+                            <span>205 (Laag)</span>
+                            <span>2.202 (Gem.)</span>
+                            <span>6.395 (Hoog)</span>
+                        </div>
+                        <p>Opvallend is dat de <strong>auto- en fietsgarages</strong> sterk geconcentreerd zijn in het centrum, bij de Zuidas en op P+R-knooppunten rond de ring A10, terwijl de buurten met de meeste inwoners juist in <strong>Nieuw-West, IJburg en de 19e-eeuwse ring</strong> liggen.</p>
+                        <p><strong>Samenhang met parkeerdichtheid:</strong> bekijk ook <a href="amsterdam_parkeerdichtheid_en_garages.html" style="color:#4f46e5;font-weight:700;">amsterdam_parkeerdichtheid_en_garages.html</a>, waarin dezelfde 99 garages en CBS-buurten zijn gekoppeld aan de openbare straatparkeervakken per inwoner.</p>
+                    </div>
+                </section>
+
+                <!-- Opvallende Buurten -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa fa-star-o"></i> Opvallende buurten</span>
+                        <span>Klik om in te zoomen</span>
+                    </div>
+                    <div class="highlights-cols">
+                        <div class="highlight-box">
+                            <div class="highlight-box-title">
+                                <span class="dot-swatch" style="background:#eab308;"></span>
+                                Meeste inwoners
+                            </div>
+                            <button type="button" class="highlight-item" data-jump-buurt="Buurt 3">
+                                <span class="highlight-item-name">Buurt 3</span>
+                                <span class="highlight-item-val">6.395</span>
+                            </button>
+                            <button type="button" class="highlight-item" data-jump-buurt="Overtoomse Veld Noord">
+                                <span class="highlight-item-name">Overtoomse Veld N</span>
+                                <span class="highlight-item-val">6.210</span>
+                            </button>
+                            <button type="button" class="highlight-item" data-jump-buurt="Zuidwestkwadrant Osdorp Zuid">
+                                <span class="highlight-item-name">Osdorp Zuid</span>
+                                <span class="highlight-item-val">6.190</span>
+                            </button>
+                        </div>
+
+                        <div class="highlight-box">
+                            <div class="highlight-box-title">
+                                <span class="dot-swatch" style="background:#0d9488;"></span>
+                                Hoogste dichtheid
+                            </div>
+                            <button type="button" class="highlight-item" data-jump-buurt="Fannius Scholtenbuurt">
+                                <span class="highlight-item-name">Fannius Scholten</span>
+                                <span class="highlight-item-val">35k/km&sup2;</span>
+                            </button>
+                            <button type="button" class="highlight-item" data-jump-buurt="Cremerbuurt Oost">
+                                <span class="highlight-item-name">Cremerbuurt Oost</span>
+                                <span class="highlight-item-val">34k/km&sup2;</span>
+                            </button>
+                            <button type="button" class="highlight-item" data-jump-buurt="Hercules Seghersbuurt">
+                                <span class="highlight-item-name">Hercules Seghers</span>
+                                <span class="highlight-item-val">32k/km&sup2;</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer / Bronnen -->
+                <footer class="sidebar-footer">
+                    <div><strong>Tip:</strong> Klik op een rode of groene marker voor adres, type, OV-aansluiting en extra details van de garage of stalling.</div>
+                    <div style="margin-top:5px;"><strong>Bronnen:</strong> CBS Wijk- en Buurtkaart (2021), Open Data Gemeente Amsterdam (parkeerlocaties), kaartondergronden via PDOK (Kadaster / Beeldmateriaal) &amp; Esri.</div>
+                </footer>
+            </div>
+        </aside>
+    </div>
 </body>
 <script>    
     
@@ -137,10 +1408,87 @@
 
         
     
-            var tile_layer_570bb3d921094646bd4f2bebc234e86b = L.tileLayer(
-                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {"attribution": "Data by \u0026copy; \u003ca href=\"http://openstreetmap.org\"\u003eOpenStreetMap\u003c/a\u003e, under \u003ca href=\"http://www.openstreetmap.org/copyright\"\u003eODbL\u003c/a\u003e.", "detectRetina": false, "maxNativeZoom": 18, "maxZoom": 18, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
-            ).addTo(map_5b4cae5325b245b499812b1c6f787583);
+            var basemapDefinitions = {
+                pdok_grijs: {
+                    label: "PDOK Grijs",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_standaard: {
+                    label: "PDOK NL",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_pastel: {
+                    label: "PDOK Pastel",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_luchtfoto: {
+                    label: "Luchtfoto (PDOK)",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0?service=WMTS&request=GetTile&version=1.0.0&layer=Actueel_orthoHR&style=default&tilematrixset=EPSG:3857&format=image/jpeg&tilematrix={z}&tilerow={y}&tilecol={x}",
+                        {
+                            attribution: 'Luchtfoto &copy; <a href="https://www.pdok.nl">PDOK</a> / <a href="https://www.beeldmateriaal.nl">Beeldmateriaal</a>',
+                            minZoom: 6,
+                            maxZoom: 19,
+                            tileSize: 256
+                        }
+                    )
+                },
+                esri_dark: {
+                    label: "Esri Donker",
+                    layer: L.layerGroup([
+                        L.tileLayer(
+                            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                            {
+                                attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+                                maxNativeZoom: 16,
+                                maxZoom: 19,
+                                zIndex: 1
+                            }
+                        ),
+                        L.tileLayer(
+                            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+                            {
+                                maxNativeZoom: 16,
+                                maxZoom: 19,
+                                zIndex: 2
+                            }
+                        )
+                    ])
+                },
+                esri_street: {
+                    label: "Esri Stratenkaart",
+                    layer: L.tileLayer(
+                        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                        {
+                            attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS, Intermap',
+                            maxZoom: 19
+                        }
+                    )
+                }
+            };
+
+            var tile_layer_570bb3d921094646bd4f2bebc234e86b = basemapDefinitions.pdok_grijs.layer.addTo(map_5b4cae5325b245b499812b1c6f787583);
         
     
             map_5b4cae5325b245b499812b1c6f787583.fitBounds(
@@ -506,19 +1854,37 @@
             return new L.CircleMarker(latlng, opts)
         }
 
+        var currentDensityOpacity = 0.5;
+        var currentMetric = 'AANT_INW';
+        var pinnedBuurtLayer = null;
+
         function geo_json_0106edf03a4b453487d63f671751c371_onEachFeature(feature, layer) {
             layer.on({
                 mouseout: function(e) {
-                    if(typeof e.target.setStyle === "function"){
-                        geo_json_0106edf03a4b453487d63f671751c371.resetStyle(e.target);
+                    if (typeof e.target.setStyle === "function" && pinnedBuurtLayer !== e.target) {
+                        if (typeof window.styleBuurtLayer === "function") {
+                            window.styleBuurtLayer(e.target, false);
+                        } else {
+                            geo_json_0106edf03a4b453487d63f671751c371.resetStyle(e.target);
+                        }
                     }
                 },
                 mouseover: function(e) {
-                    if(typeof e.target.setStyle === "function"){
-                        const highlightStyle = geo_json_0106edf03a4b453487d63f671751c371_highlighter(e.target.feature)
-                        e.target.setStyle(highlightStyle);
+                    if (typeof e.target.setStyle === "function" && pinnedBuurtLayer !== e.target) {
+                        e.target.setStyle({
+                            fillOpacity: Math.min(0.85, currentDensityOpacity + 0.25),
+                            weight: 2.5
+                        });
+                    }
+                    if (!pinnedBuurtLayer && typeof window.updateBuurtSpotlight === "function") {
+                        window.updateBuurtSpotlight(e.target.feature.properties, false);
                     }
                 },
+                click: function(e) {
+                    if (typeof window.pinBuurtLayer === "function") {
+                        window.pinBuurtLayer(e.target);
+                    }
+                }
             });
         };
         var geo_json_0106edf03a4b453487d63f671751c371 = L.geoJson(null, {
@@ -539,24 +1905,17 @@
     
     geo_json_0106edf03a4b453487d63f671751c371.bindTooltip(
     function(layer){
-    let div = L.DomUtil.create('div');
-    
-    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
-    let fields = ["BU_NAAM", "BEV_DICHTH", "AANT_INW"];
-    let aliases = ["BU_NAAM", "BEV_DICHTH", "AANT_INW"];
-    let table = '<table>' +
-        String(
-        fields.map(
-        (v,i)=>
-        `<tr>
-            <th>${aliases[i]}</th>
-            
-            <td>${handleObject(layer.feature.properties[v])}</td>
-        </tr>`).join(''))
-    +'</table>';
-    div.innerHTML=table;
-    
-    return div
+        let div = L.DomUtil.create('div');
+        let p = layer.feature.properties || {};
+        let fmtInt = v => (v !== null && v !== undefined && !isNaN(Number(v))) ? Math.round(Number(v)).toLocaleString('nl-NL') : '-';
+        div.innerHTML =
+            `<div class="tt-title">${p.BU_NAAM || 'Onbekende buurt'}</div>` +
+            `<table>` +
+            `<tr><th>Inwoners</th><td>${fmtInt(p.AANT_INW)}</td></tr>` +
+            `<tr><th>Bevolkingsdichtheid</th><td>${fmtInt(p.BEV_DICHTH)} /km&sup2;</td></tr>` +
+            `<tr><th>Huishoudens</th><td>${fmtInt(p.AANTAL_HH)}</td></tr>` +
+            `</table>`;
+        return div;
     }
     ,{"className": "foliumtooltip", "sticky": true});
                      
@@ -571,7 +1930,7 @@
 
     color_map_017d5558c00347d1bf7e8b000b35d956.x = d3.scale.linear()
               .domain([205.0, 6395.0])
-              .range([0, 400]);
+              .range([0, 260]);
 
     color_map_017d5558c00347d1bf7e8b000b35d956.legend = L.control({position: 'topright'});
     color_map_017d5558c00347d1bf7e8b000b35d956.legend.onAdd = function (map) {var div = L.DomUtil.create('div', 'legend'); return div};
@@ -580,17 +1939,18 @@
     color_map_017d5558c00347d1bf7e8b000b35d956.xAxis = d3.svg.axis()
         .scale(color_map_017d5558c00347d1bf7e8b000b35d956.x)
         .orient("top")
-        .tickSize(1)
-        .tickValues([205.0, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 836.1372549019608, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 1467.2745098039215, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 2098.4117647058824, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 2729.549019607843, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 3360.6862745098038, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 3991.823529411765, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 4622.9607843137255, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 5254.098039215686, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 5885.235294117647, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+        .tickSize(3)
+        .tickValues([205, 1500, 3000, 4500, 6395])
+        .tickFormat(function(d) { return Math.round(d).toLocaleString('nl-NL'); });
 
     color_map_017d5558c00347d1bf7e8b000b35d956.svg = d3.select(".legend.leaflet-control").append("svg")
         .attr("id", 'legend')
-        .attr("width", 450)
-        .attr("height", 40);
+        .attr("width", 296)
+        .attr("height", 44);
 
     color_map_017d5558c00347d1bf7e8b000b35d956.g = color_map_017d5558c00347d1bf7e8b000b35d956.svg.append("g")
         .attr("class", "key")
-        .attr("transform", "translate(25,16)");
+        .attr("transform", "translate(18,18)");
 
     color_map_017d5558c00347d1bf7e8b000b35d956.g.selectAll("rect")
         .data(color_map_017d5558c00347d1bf7e8b000b35d956.color.range().map(function(d, i) {
@@ -601,15 +1961,19 @@
           };
         }))
       .enter().append("rect")
-        .attr("height", 10)
+        .attr("height", 9)
         .attr("x", function(d) { return d.x0; })
-        .attr("width", function(d) { return d.x1 - d.x0; })
+        .attr("width", function(d) { return Math.max(0.5, d.x1 - d.x0); })
         .style("fill", function(d) { return d.z; });
 
-    color_map_017d5558c00347d1bf7e8b000b35d956.g.call(color_map_017d5558c00347d1bf7e8b000b35d956.xAxis).append("text")
+    color_map_017d5558c00347d1bf7e8b000b35d956.axisG = color_map_017d5558c00347d1bf7e8b000b35d956.g.append("g")
+        .attr("class", "axis")
+        .call(color_map_017d5558c00347d1bf7e8b000b35d956.xAxis);
+
+    color_map_017d5558c00347d1bf7e8b000b35d956.captionEl = color_map_017d5558c00347d1bf7e8b000b35d956.g.append("text")
         .attr("class", "caption")
-        .attr("y", 21)
-        .text('AANT_INW');
+        .attr("y", 22)
+        .text('Aantal inwoners per buurt (CBS 2021)');
     
         function geo_json_eb6afde742294694a4760db86768d08a_styler(feature) {
             switch(feature.id) {
@@ -667,50 +2031,73 @@
 
         
     
+    function formatGarageType(raw) {
+        var map = {
+            'Fietspunt': 'Fietsenstalling',
+            'Parkeergarage': 'Gemeentelijke parkeergarage',
+            'CommercieleParkeergarage': 'Commerciële parkeergarage',
+            'P+R': 'P+R locatie',
+            'Taxistandplaats': 'Taxistandplaats'
+        };
+        return map[raw] || raw || 'Parkeerlocatie';
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function buildGaragePopup(properties, kind) {
+        var p = properties || {};
+        var div = L.DomUtil.create('div');
+        var badgeClass = kind === 'bike' ? 'bike' : 'car';
+        var typeLabel = formatGarageType(p.parkeerlocatie_type);
+        var title = escapeHtml(p.parkeerlocatie_title || 'Onbekende locatie');
+        var addressParts = [p.parkeerlocatie_adres, p.parkeerlocatie_postcode, p.parkeerlocatie_woonplaats]
+            .filter(function(x) { return x && String(x).trim().length > 0; });
+        var html =
+            '<span class="popup-badge ' + badgeClass + '">' + escapeHtml(typeLabel) + '</span>' +
+            '<div class="popup-title">' + title + '</div>' +
+            '<div class="popup-meta">';
+        if (addressParts.length > 0) {
+            html += '<div><i class="fa fa-map-marker"></i>' + escapeHtml(addressParts.join(', ')) + '</div>';
+        }
+        if (p.parkeerlocatie_opmerkingen && String(p.parkeerlocatie_opmerkingen).trim().length > 0) {
+            html += '<div><i class="fa fa-info-circle"></i>' + escapeHtml(p.parkeerlocatie_opmerkingen) + '</div>';
+        }
+        var ovParts = [p.parkeerlocatie_OV_metro, p.parkeerlocatie_OV_tram, p.parkeerlocatie_OV_bus, p.parkeerlocatie_OV_trein]
+            .filter(function(x) { return x && String(x).trim().length > 0; });
+        if (ovParts.length > 0) {
+            html += '<div><i class="fa fa-train"></i>' + escapeHtml(ovParts.join(' · ')) + '</div>';
+        }
+        html += '</div>';
+        var url = p.parkeerlocatie_url ? String(p.parkeerlocatie_url).trim() : '';
+        if (url && (url.indexOf('http://') === 0 || url.indexOf('https://') === 0)) {
+            html += '<a class="popup-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Meer informatie <i class="fa fa-external-link"></i></a>';
+        }
+        div.innerHTML = html;
+        return div;
+    }
+
     geo_json_eb6afde742294694a4760db86768d08a.bindTooltip(
     function(layer){
-    let div = L.DomUtil.create('div');
-    
-    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
-    let fields = ["parkeerlocatie_title"];
-    let aliases = ["parkeerlocatie_title"];
-    let table = '<table>' +
-        String(
-        fields.map(
-        (v,i)=>
-        `<tr>
-            <th>${aliases[i]}</th>
-            
-            <td>${handleObject(layer.feature.properties[v])}</td>
-        </tr>`).join(''))
-    +'</table>';
-    div.innerHTML=table;
-    
-    return div
+        let div = L.DomUtil.create('div');
+        let p = layer.feature.properties || {};
+        div.innerHTML =
+            '<div class="tt-title"><i class="fa fa-bicycle" style="color:#4ade80;margin-right:6px;"></i>' + escapeHtml(p.parkeerlocatie_title || 'Fietsenstalling') + '</div>' +
+            '<table><tr><th>Type</th><td>Fietsenstalling</td></tr></table>';
+        return div;
     }
     ,{"className": "foliumtooltip", "sticky": true});
                      
     
     geo_json_eb6afde742294694a4760db86768d08a.bindPopup(
     function(layer){
-    let div = L.DomUtil.create('div');
-    
-    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
-    let fields = ["parkeerlocatie_title", "parkeerlocatie_type"];
-    let aliases = ["parkeerlocatie_title", "parkeerlocatie_type"];
-    let table = '<table>' +
-        String(
-        fields.map(
-        (v,i)=>
-        `<tr>
-            <th>${aliases[i].toLocaleString()}</th>
-            
-            <td>${handleObject(layer.feature.properties[v]).toLocaleString()}</td>
-        </tr>`).join(''))
-    +'</table>';
-    div.innerHTML=table;
-    
-    return div
+        return buildGaragePopup(layer.feature.properties, 'bike');
     }
     ,{"className": "foliumpopup"});
                      
@@ -773,49 +2160,489 @@
     
     geo_json_c385ee8666644da1913ee7fc38a80f57.bindTooltip(
     function(layer){
-    let div = L.DomUtil.create('div');
-    
-    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
-    let fields = ["parkeerlocatie_title"];
-    let aliases = ["parkeerlocatie_title"];
-    let table = '<table>' +
-        String(
-        fields.map(
-        (v,i)=>
-        `<tr>
-            <th>${aliases[i]}</th>
-            
-            <td>${handleObject(layer.feature.properties[v])}</td>
-        </tr>`).join(''))
-    +'</table>';
-    div.innerHTML=table;
-    
-    return div
+        let div = L.DomUtil.create('div');
+        let p = layer.feature.properties || {};
+        div.innerHTML =
+            '<div class="tt-title"><i class="fa fa-car" style="color:#f87171;margin-right:6px;"></i>' + escapeHtml(p.parkeerlocatie_title || 'Parkeergarage') + '</div>' +
+            '<table><tr><th>Type</th><td>' + escapeHtml(formatGarageType(p.parkeerlocatie_type)) + '</td></tr></table>';
+        return div;
     }
     ,{"className": "foliumtooltip", "sticky": true});
                      
     
     geo_json_c385ee8666644da1913ee7fc38a80f57.bindPopup(
     function(layer){
-    let div = L.DomUtil.create('div');
-    
-    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
-    let fields = ["parkeerlocatie_title", "parkeerlocatie_type"];
-    let aliases = ["parkeerlocatie_title", "parkeerlocatie_type"];
-    let table = '<table>' +
-        String(
-        fields.map(
-        (v,i)=>
-        `<tr>
-            <th>${aliases[i].toLocaleString()}</th>
-            
-            <td>${handleObject(layer.feature.properties[v]).toLocaleString()}</td>
-        </tr>`).join(''))
-    +'</table>';
-    div.innerHTML=table;
-    
-    return div
+        return buildGaragePopup(layer.feature.properties, 'car');
     }
     ,{"className": "foliumpopup"});
-                     
+
+    // =========================================================================
+    // Interactive Sidebar Controller (Filters, Metric Switch, Basemaps & Search)
+    // =========================================================================
+    (function initInteractiveUI() {
+        var map = map_5b4cae5325b245b499812b1c6f787583;
+        var densityLayer = geo_json_0106edf03a4b453487d63f671751c371;
+        var bikeLayer = geo_json_eb6afde742294694a4760db86768d08a;
+        var carLayer = geo_json_c385ee8666644da1913ee7fc38a80f57;
+        var cmap = color_map_017d5558c00347d1bf7e8b000b35d956;
+        var viridisPalette = cmap.color.range();
+        var amsterdamBounds = [[52.28436069784709, 4.756433872713464], [52.426762292388794, 5.068430258144375]];
+
+        var allCarMarkers = [];
+        carLayer.eachLayer(function(m) { allCarMarkers.push(m); });
+
+        var allBikeMarkers = [];
+        bikeLayer.eachLayer(function(m) { allBikeMarkers.push(m); });
+
+        var allBuurtLayers = [];
+        var buurtByName = {};
+        densityLayer.eachLayer(function(l) {
+            allBuurtLayers.push(l);
+            var name = l.feature && l.feature.properties ? l.feature.properties.BU_NAAM : null;
+            if (name) buurtByName[name] = l;
+        });
+
+        var metricConfigs = {
+            AANT_INW: {
+                min: 205,
+                max: 6395,
+                avg: 2202,
+                ticks: [205, 1500, 3000, 4500, 6395],
+                caption: 'Aantal inwoners per buurt (CBS 2021)',
+                labels: ['205 (Laag)', '2.202 (Gem.)', '6.395 (Hoog)']
+            },
+            BEV_DICHTH: {
+                min: 0,
+                max: 35412,
+                avg: 13370,
+                ticks: [0, 9000, 18000, 27000, 35412],
+                caption: 'Bevolkingsdichtheid (inwoners / km²)',
+                labels: ['0 (Laag)', '13.370 (Gem.)', '35.412/km² (Hoog)']
+            }
+        };
+
+        function getViridisColor(val, minVal, maxVal) {
+            var v = Number(val);
+            if (isNaN(v) || v < minVal) v = minVal;
+            var t = Math.max(0, Math.min(1, (v - minVal) / (maxVal - minVal)));
+            var idx = Math.min(viridisPalette.length - 1, Math.floor(t * (viridisPalette.length - 1)));
+            var hex = viridisPalette[idx] || '#440154';
+            return hex.length === 9 ? hex.slice(0, 7) : hex;
+        }
+
+        window.styleBuurtLayer = function(layer, isPinned) {
+            if (!layer || typeof layer.setStyle !== 'function') return;
+            var p = layer.feature && layer.feature.properties ? layer.feature.properties : {};
+            var cfg = metricConfigs[currentMetric];
+            var col = (currentMetric === 'AANT_INW' && p.__folium_color)
+                ? p.__folium_color
+                : getViridisColor(p[currentMetric], cfg.min, cfg.max);
+            if (isPinned) {
+                layer.setStyle({
+                    color: '#0f172a',
+                    fillColor: col,
+                    weight: 3,
+                    fillOpacity: Math.min(0.88, currentDensityOpacity + 0.25)
+                });
+            } else {
+                layer.setStyle({
+                    color: col,
+                    fillColor: col,
+                    weight: 2,
+                    fillOpacity: currentDensityOpacity
+                });
+            }
+        };
+
+        // DOM references
+        var toggleCar = document.getElementById('toggle-car-garages');
+        var toggleBike = document.getElementById('toggle-bike-garages');
+        var toggleDensity = document.getElementById('toggle-density-layer');
+        var cardCar = document.getElementById('card-car');
+        var cardBike = document.getElementById('card-bike');
+        var cardDensity = document.getElementById('card-density');
+        var badgeCar = document.getElementById('badge-car-count');
+        var badgeBike = document.getElementById('badge-bike-count');
+        var summaryEl = document.getElementById('visible-markers-summary');
+        var carChipsWrap = document.getElementById('car-type-chips');
+        var carChipButtons = carChipsWrap.querySelectorAll('.chip-btn');
+        var metricChipsWrap = document.getElementById('metric-chips');
+        var metricChipButtons = metricChipsWrap.querySelectorAll('.chip-btn');
+        var opacityControl = document.getElementById('opacity-control');
+        var opacityRange = document.getElementById('density-opacity');
+        var opacityVal = document.getElementById('opacity-val');
+        var spotlightEl = document.getElementById('buurt-spotlight');
+        var sidebarLegendLabels = document.getElementById('sidebar-legend-labels');
+        var resetBtn = document.getElementById('btn-reset-view');
+
+        var selectedCarType = 'ALL';
+
+        function applyCarFilter() {
+            var showCar = toggleCar.checked;
+            cardCar.classList.toggle('active-car', showCar);
+            carChipsWrap.classList.toggle('disabled', !showCar);
+
+            var visibleCount = 0;
+            allCarMarkers.forEach(function(marker) {
+                var pType = marker.feature && marker.feature.properties ? marker.feature.properties.parkeerlocatie_type : '';
+                var matches = showCar && (selectedCarType === 'ALL' || pType === selectedCarType);
+                if (matches) {
+                    if (!carLayer.hasLayer(marker)) carLayer.addLayer(marker);
+                    visibleCount++;
+                } else {
+                    if (carLayer.hasLayer(marker)) carLayer.removeLayer(marker);
+                }
+            });
+
+            if (showCar && !map.hasLayer(carLayer)) {
+                map.addLayer(carLayer);
+            } else if (!showCar && map.hasLayer(carLayer)) {
+                map.removeLayer(carLayer);
+            }
+
+            badgeCar.textContent = showCar ? String(visibleCount) : 'Uit';
+            badgeCar.className = 'count-pill ' + (showCar ? 'car' : 'off');
+            updateMarkerSummary(visibleCount, toggleBike.checked ? allBikeMarkers.length : 0);
+        }
+
+        function applyBikeFilter() {
+            var showBike = toggleBike.checked;
+            cardBike.classList.toggle('active-bike', showBike);
+
+            if (showBike) {
+                if (!map.hasLayer(bikeLayer)) map.addLayer(bikeLayer);
+            } else {
+                if (map.hasLayer(bikeLayer)) map.removeLayer(bikeLayer);
+            }
+
+            var bikeCount = showBike ? allBikeMarkers.length : 0;
+            badgeBike.textContent = showBike ? String(bikeCount) : 'Uit';
+            badgeBike.className = 'count-pill ' + (showBike ? 'bike' : 'off');
+
+            var carCount = toggleCar.checked ? carLayer.getLayers().length : 0;
+            updateMarkerSummary(carCount, bikeCount);
+        }
+
+        function updateMarkerSummary(carCount, bikeCount) {
+            var total = carCount + bikeCount;
+            summaryEl.textContent = total === 0
+                ? 'Geen garages actief'
+                : total + ' ' + (total === 1 ? 'locatie' : 'locaties') + ' actief';
+        }
+
+        function applyDensityFilter() {
+            var showDensity = toggleDensity.checked;
+            cardDensity.classList.toggle('active-density', showDensity);
+            metricChipsWrap.classList.toggle('disabled', !showDensity);
+            opacityControl.classList.toggle('disabled', !showDensity);
+            var mapLegend = document.querySelector('.legend.leaflet-control');
+            if (mapLegend) mapLegend.style.display = showDensity ? '' : 'none';
+
+            if (showDensity) {
+                if (!map.hasLayer(densityLayer)) {
+                    map.addLayer(densityLayer);
+                    densityLayer.bringToBack();
+                }
+            } else {
+                if (map.hasLayer(densityLayer)) map.removeLayer(densityLayer);
+            }
+        }
+
+        function applyMetricChange() {
+            var cfg = metricConfigs[currentMetric];
+            allBuurtLayers.forEach(function(layer) {
+                window.styleBuurtLayer(layer, pinnedBuurtLayer === layer);
+            });
+
+            // Update D3 map legend axis & caption
+            cmap.x.domain([cfg.min, cfg.max]);
+            cmap.xAxis.tickValues(cfg.ticks);
+            cmap.axisG.call(cmap.xAxis);
+            cmap.captionEl.text(cfg.caption);
+
+            // Update sidebar Viridis labels
+            sidebarLegendLabels.innerHTML = cfg.labels.map(function(lbl) {
+                return '<span>' + escapeHtml(lbl) + '</span>';
+            }).join('');
+
+            if (pinnedBuurtLayer && pinnedBuurtLayer.feature) {
+                window.updateBuurtSpotlight(pinnedBuurtLayer.feature.properties, true);
+            }
+        }
+
+        function applyDensityOpacity() {
+            currentDensityOpacity = Number(opacityRange.value) / 100;
+            opacityVal.textContent = opacityRange.value + '%';
+            allBuurtLayers.forEach(function(layer) {
+                window.styleBuurtLayer(layer, pinnedBuurtLayer === layer);
+            });
+        }
+
+        toggleCar.addEventListener('change', applyCarFilter);
+        toggleBike.addEventListener('change', applyBikeFilter);
+        toggleDensity.addEventListener('change', applyDensityFilter);
+        opacityRange.addEventListener('input', applyDensityOpacity);
+
+        carChipButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                selectedCarType = btn.getAttribute('data-car-type');
+                carChipButtons.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                if (!toggleCar.checked) toggleCar.checked = true;
+                applyCarFilter();
+            });
+        });
+
+        metricChipButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                currentMetric = btn.getAttribute('data-metric');
+                metricChipButtons.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                if (!toggleDensity.checked) {
+                    toggleDensity.checked = true;
+                    applyDensityFilter();
+                }
+                applyMetricChange();
+            });
+        });
+
+        // Buurt Spotlight Inspector
+        window.updateBuurtSpotlight = function(props, isPinned) {
+            if (!props) return;
+            var cfg = metricConfigs[currentMetric];
+            var name = escapeHtml(props.BU_NAAM || 'Onbekende buurt');
+            var inw = Number(props.AANT_INW || 0);
+            var bev = Number(props.BEV_DICHTH || 0);
+            var hh = Number(props.AANTAL_HH || 0);
+            var activeVal = currentMetric === 'AANT_INW' ? inw : bev;
+            var pct = Math.max(0, Math.min(100, ((activeVal - cfg.min) / (cfg.max - cfg.min)) * 100));
+            var avgPct = Math.max(0, Math.min(100, ((cfg.avg - cfg.min) / (cfg.max - cfg.min)) * 100));
+            var diffPct = Math.round(((activeVal - cfg.avg) / cfg.avg) * 100);
+            var diffText = diffPct > 0
+                ? ('+' + diffPct + '% boven gem.')
+                : (diffPct < 0 ? (diffPct + '% onder gem.') : 'Gelijk aan gem.');
+
+            spotlightEl.innerHTML =
+                '<div class="spotlight-header">' +
+                    '<div class="spotlight-name">' + name + '</div>' +
+                    (isPinned
+                        ? '<button type="button" class="spotlight-pin" id="btn-unpin-buurt" title="Klik om selectie los te laten"><i class="fa fa-thumb-tack"></i> Vastgezet &times;</button>'
+                        : '<span class="spotlight-pin" style="background:#f1f5f9;color:#64748b;cursor:default;">Hover</span>') +
+                '</div>' +
+                '<div class="spotlight-metrics">' +
+                    '<div class="spot-metric">' +
+                        '<div class="spot-metric-val">' + Math.round(inw).toLocaleString('nl-NL') + '</div>' +
+                        '<div class="spot-metric-lbl">Inwoners</div>' +
+                    '</div>' +
+                    '<div class="spot-metric">' +
+                        '<div class="spot-metric-val">' + Math.round(bev).toLocaleString('nl-NL') + '</div>' +
+                        '<div class="spot-metric-lbl">Inw / km&sup2;</div>' +
+                    '</div>' +
+                    '<div class="spot-metric">' +
+                        '<div class="spot-metric-val">' + Math.round(hh).toLocaleString('nl-NL') + '</div>' +
+                        '<div class="spot-metric-lbl">Huishoudens</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="density-meter-track">' +
+                    '<div class="density-meter-avg" style="left:' + avgPct.toFixed(1) + '%;" title="Amsterdams gemiddelde"></div>' +
+                    '<div class="density-meter-dot" style="left:' + pct.toFixed(1) + '%;"></div>' +
+                '</div>' +
+                '<div class="density-meter-caption">' +
+                    '<span>' + escapeHtml(cfg.labels[0]) + '</span>' +
+                    '<span><strong>' + diffText + '</strong></span>' +
+                    '<span>' + escapeHtml(cfg.labels[2]) + '</span>' +
+                '</div>';
+
+            var unpinBtn = document.getElementById('btn-unpin-buurt');
+            if (unpinBtn) {
+                unpinBtn.addEventListener('click', function() {
+                    if (pinnedBuurtLayer) {
+                        var old = pinnedBuurtLayer;
+                        pinnedBuurtLayer = null;
+                        window.styleBuurtLayer(old, false);
+                    }
+                    window.updateBuurtSpotlight(props, false);
+                });
+            }
+        };
+
+        window.pinBuurtLayer = function(layer) {
+            if (pinnedBuurtLayer && pinnedBuurtLayer !== layer) {
+                window.styleBuurtLayer(pinnedBuurtLayer, false);
+            }
+            pinnedBuurtLayer = layer;
+            window.styleBuurtLayer(layer, true);
+            if (typeof layer.bringToFront === 'function') layer.bringToFront();
+            window.updateBuurtSpotlight(layer.feature.properties, true);
+        };
+
+        // Clickable highlights
+        document.querySelectorAll('[data-jump-buurt]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var targetName = btn.getAttribute('data-jump-buurt');
+                var layer = buurtByName[targetName];
+                if (!layer) return;
+                if (!toggleDensity.checked) {
+                    toggleDensity.checked = true;
+                    applyDensityFilter();
+                }
+                window.pinBuurtLayer(layer);
+                map.flyToBounds(layer.getBounds(), { padding: [50, 50], maxZoom: 15, duration: 0.8 });
+            });
+        });
+
+        // Reset view button
+        resetBtn.addEventListener('click', function() {
+            map.flyToBounds(amsterdamBounds, { duration: 0.7 });
+        });
+
+        // Basemap switcher (free, keyless providers)
+        var currentBaseKey = 'pdok_grijs';
+        var basemapPicker = document.getElementById('basemap-picker');
+        var basemapButtons = basemapPicker.querySelectorAll('.basemap-btn');
+        var activeBasemapLabel = document.getElementById('active-basemap-label');
+
+        basemapButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var key = btn.getAttribute('data-basemap');
+                if (!basemapDefinitions[key] || key === currentBaseKey) return;
+                if (basemapDefinitions[currentBaseKey] && map.hasLayer(basemapDefinitions[currentBaseKey].layer)) {
+                    map.removeLayer(basemapDefinitions[currentBaseKey].layer);
+                }
+                currentBaseKey = key;
+                basemapDefinitions[key].layer.addTo(map);
+                activeBasemapLabel.textContent = basemapDefinitions[key].label;
+                basemapButtons.forEach(function(b) { b.classList.toggle('active', b === btn); });
+            });
+        });
+
+        // Search across buurten, parkeergarages & fietsgarages
+        var searchInput = document.getElementById('map-search');
+        var searchClear = document.getElementById('search-clear');
+        var searchResults = document.getElementById('search-results');
+
+        var searchIndex = [];
+        allBuurtLayers.forEach(function(l) {
+            var p = l.feature && l.feature.properties ? l.feature.properties : {};
+            if (p.BU_NAAM) {
+                searchIndex.push({
+                    name: p.BU_NAAM,
+                    searchKey: p.BU_NAAM.toLowerCase(),
+                    kind: 'buurt',
+                    tag: 'Buurt · ' + Math.round(Number(p.AANT_INW || 0)).toLocaleString('nl-NL') + ' inw.',
+                    layer: l
+                });
+            }
+        });
+        allCarMarkers.forEach(function(m) {
+            var p = m.feature && m.feature.properties ? m.feature.properties : {};
+            if (p.parkeerlocatie_title) {
+                searchIndex.push({
+                    name: p.parkeerlocatie_title,
+                    searchKey: (p.parkeerlocatie_title + ' ' + (p.parkeerlocatie_adres || '')).toLowerCase(),
+                    kind: 'car',
+                    tag: 'Auto',
+                    layer: m
+                });
+            }
+        });
+        allBikeMarkers.forEach(function(m) {
+            var p = m.feature && m.feature.properties ? m.feature.properties : {};
+            if (p.parkeerlocatie_title) {
+                searchIndex.push({
+                    name: p.parkeerlocatie_title,
+                    searchKey: (p.parkeerlocatie_title + ' ' + (p.parkeerlocatie_adres || '')).toLowerCase(),
+                    kind: 'bike',
+                    tag: 'Fiets',
+                    layer: m
+                });
+            }
+        });
+
+        function renderSearchResults(query) {
+            var q = query.trim().toLowerCase();
+            searchClear.style.display = q.length > 0 ? 'block' : 'none';
+            if (q.length < 2) {
+                searchResults.style.display = 'none';
+                searchResults.innerHTML = '';
+                return;
+            }
+            var matches = searchIndex.filter(function(item) {
+                return item.searchKey.indexOf(q) !== -1;
+            }).slice(0, 7);
+
+            if (matches.length === 0) {
+                searchResults.innerHTML = '<div class="search-result-item" style="color:#64748b;cursor:default;">Geen resultaten voor "' + escapeHtml(query) + '"</div>';
+                searchResults.style.display = 'block';
+                return;
+            }
+
+            searchResults.innerHTML = '';
+            matches.forEach(function(item) {
+                var row = document.createElement('div');
+                row.className = 'search-result-item';
+                var iconHtml = item.kind === 'car'
+                    ? '<i class="fa fa-car" style="color:#dc2626;width:15px;"></i>'
+                    : (item.kind === 'bike'
+                        ? '<i class="fa fa-bicycle" style="color:#16a34a;width:15px;"></i>'
+                        : '<i class="fa fa-users" style="color:#0d9488;width:15px;"></i>');
+                row.innerHTML =
+                    '<div class="search-result-main">' + iconHtml + '<span class="search-result-name">' + escapeHtml(item.name) + '</span></div>' +
+                    '<span class="search-result-tag">' + escapeHtml(item.tag) + '</span>';
+
+                row.addEventListener('click', function() {
+                    searchInput.value = item.name;
+                    searchResults.style.display = 'none';
+                    if (item.kind === 'buurt') {
+                        if (!toggleDensity.checked) {
+                            toggleDensity.checked = true;
+                            applyDensityFilter();
+                        }
+                        window.pinBuurtLayer(item.layer);
+                        map.flyToBounds(item.layer.getBounds(), { padding: [50, 50], maxZoom: 15, duration: 0.8 });
+                    } else if (item.kind === 'car') {
+                        if (!toggleCar.checked || selectedCarType !== 'ALL') {
+                            toggleCar.checked = true;
+                            selectedCarType = 'ALL';
+                            carChipButtons.forEach(function(b) {
+                                b.classList.toggle('active', b.getAttribute('data-car-type') === 'ALL');
+                            });
+                            applyCarFilter();
+                        }
+                        map.flyTo(item.layer.getLatLng(), 16, { duration: 0.8 });
+                        setTimeout(function() { item.layer.openPopup(); }, 450);
+                    } else if (item.kind === 'bike') {
+                        if (!toggleBike.checked) {
+                            toggleBike.checked = true;
+                            applyBikeFilter();
+                        }
+                        map.flyTo(item.layer.getLatLng(), 16, { duration: 0.8 });
+                        setTimeout(function() { item.layer.openPopup(); }, 450);
+                    }
+                });
+                searchResults.appendChild(row);
+            });
+            searchResults.style.display = 'block';
+        }
+
+        searchInput.addEventListener('input', function() { renderSearchResults(searchInput.value); });
+        searchClear.addEventListener('click', function() {
+            searchInput.value = '';
+            renderSearchResults('');
+            searchInput.focus();
+        });
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-wrap')) searchResults.style.display = 'none';
+        });
+
+        setTimeout(function() {
+            map.invalidateSize();
+            map.fitBounds(amsterdamBounds, { padding: [16, 16] });
+        }, 120);
+
+        window.addEventListener('resize', function() {
+            map.invalidateSize();
+        });
+    })();
 </script>
+</html>

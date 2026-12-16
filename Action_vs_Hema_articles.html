@@ -1,36 +1,262 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="utf-8">
-    <title>Action vs HEMA — HDBSCAN + Qwen regions</title>
-    <style>
-      html, body {
-        box-sizing: border-box;
-        display: flow-root;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action vs HEMA — SigLIP UMAP, HDBSCAN &amp; Qwen Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css">
 <script src="https://cdn.bokeh.org/bokeh/release/bokeh-3.9.1.min.js"></script>
 <script>
 Bokeh.set_log_level("info");
 </script>
   </head>
   <body>
-    <!-- Premium Header and Tab Navigation -->
+    <!-- Header and Tab Navigation -->
     <header class="dashboard-header">
-       <div class="logo">🛒 Action vs HEMA — Product Clustering Dashboard</div>
+       <div class="logo">
+          <span class="hdr-tag action">ACTION</span>
+          <span class="hdr-vs">vs</span>
+          <span class="hdr-tag hema">HEMA</span>
+          <span class="hdr-title">Product Clustering Dashboard</span>
+       </div>
        <nav class="tabs">
-          <button class="tab-btn active" onclick="openTab(event, 'visualization-tab')">📊 Interactive Visualization</button>
-          <button class="tab-btn" onclick="openTab(event, 'summary-tab')">📋 HDBSCAN Cluster Summary</button>
+          <button type="button" class="tab-btn active" data-tab="visualization-tab" onclick="openTab(event, 'visualization-tab')"><i class="fa fa-dot-circle-o" style="margin-right:6px;"></i>Interactieve Visualisatie</button>
+          <button type="button" class="tab-btn" data-tab="summary-tab" onclick="openTab(event, 'summary-tab')"><i class="fa fa-table" style="margin-right:6px;"></i>HDBSCAN Cluster Overzicht</button>
        </nav>
     </header>
     
     <main class="tab-content-wrapper">
-       <!-- Tab 1: Visualization -->
+       <!-- Tab 1: Visualization + Fancy Right Sidebar -->
        <div id="visualization-tab" class="tab-content active">
-<div id="cd0fbe55-77e3-4807-92f0-bec14bb43fdb" data-root-id="p1013" style="display: contents;"></div>
+          <div class="viz-shell">
+            <div class="plot-stage" id="plot-stage">
+              <div class="bokeh-host" id="bokeh-host">
+                <div id="cd0fbe55-77e3-4807-92f0-bec14bb43fdb" data-root-id="p1013" style="width:100%;height:100%;"></div>
+              </div>
+              <div class="stage-pill">
+                <span><span class="stage-dot" style="background:#2563eb;"></span><span id="live-action-count">6.077</span> Action</span>
+                <span><span class="stage-dot" style="background:#dc2626;"></span><span id="live-hema-count">9.892</span> HEMA</span>
+                <button type="button" class="stage-reset-btn" id="btn-reset-zoom"><i class="fa fa-compress"></i> Overzicht</button>
+              </div>
+            </div>
+
+            <aside class="info-sidebar" aria-label="Uitleg en filters Action vs HEMA">
+              <div class="sidebar-hero">
+                <div class="hero-kicker">
+                  <span>SigLIP + 2D UMAP + HDBSCAN + Qwen</span>
+                </div>
+                <h1>Visuele Productkaart</h1>
+                <p>15.969 productfoto's van Action en HEMA op visuele gelijkenis, met 31 automatisch benoemde overlap-regio's.</p>
+              </div>
+
+              <div class="sidebar-scroll">
+                <!-- Live Product Search with Thumbnails -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-search"></i> Zoek product (filtert live)</span>
+                    <button type="button" class="section-action" id="btn-reset-all">Alles resetten</button>
+                  </div>
+                  <div class="search-wrap">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="prod-search" class="search-input" placeholder="Typ bijv. kaars, nijntje, koffer, lamp..." autocomplete="off">
+                    <button type="button" id="prod-search-clear" class="search-clear" aria-label="Wis zoekterm">
+                      <i class="fa fa-times-circle"></i>
+                    </button>
+                  </div>
+                  <div class="quick-search-row">
+                    <span class="quick-search-label">Probeer:</span>
+                    <button type="button" class="chip-btn" data-quick-q="kaars">kaars</button>
+                    <button type="button" class="chip-btn" data-quick-q="nijntje">nijntje</button>
+                    <button type="button" class="chip-btn" data-quick-q="koffer">koffer</button>
+                    <button type="button" class="chip-btn" data-quick-q="lamp">lamp</button>
+                    <button type="button" class="chip-btn" data-quick-q="handdoek">handdoek</button>
+                  </div>
+                  <div class="search-preview-grid" id="search-preview-grid"></div>
+                </section>
+
+                <!-- Winkels & Kaartlagen -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-sliders"></i> Winkels &amp; Kaartlagen</span>
+                    <span id="total-visible-hint">15.969 zichtbaar</span>
+                  </div>
+                  <div class="filter-stack">
+                    <div class="filter-card active-action" id="card-action">
+                      <label class="filter-row" for="toggle-action">
+                        <div class="filter-info">
+                          <div class="filter-icon action"><i class="fa fa-shopping-bag"></i></div>
+                          <div>
+                            <div class="filter-title">Action <span class="count-pill action" id="badge-action">6.077</span></div>
+                            <div class="filter-subtitle">Blauwe stippen &middot; mediaan &euro; 2,89</div>
+                          </div>
+                        </div>
+                        <span class="switch">
+                          <input type="checkbox" id="toggle-action" checked>
+                          <span class="slider action"></span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <div class="filter-card active-hema" id="card-hema">
+                      <label class="filter-row" for="toggle-hema">
+                        <div class="filter-info">
+                          <div class="filter-icon hema"><i class="fa fa-shopping-basket"></i></div>
+                          <div>
+                            <div class="filter-title">HEMA <span class="count-pill hema" id="badge-hema">9.892</span></div>
+                            <div class="filter-subtitle">Rode stippen &middot; mediaan &euro; 5,00</div>
+                          </div>
+                        </div>
+                        <span class="switch">
+                          <input type="checkbox" id="toggle-hema" checked>
+                          <span class="slider hema"></span>
+                        </span>
+                      </label>
+                    </div>
+
+                    <div class="filter-card active-gold" id="card-regions">
+                      <label class="filter-row" for="toggle-regions">
+                        <div class="filter-info">
+                          <div class="filter-icon gold"><i class="fa fa-object-ungroup"></i></div>
+                          <div>
+                            <div class="filter-title">HDBSCAN + Qwen regio's</div>
+                            <div class="filter-subtitle">31 gemengde overlap-clusters</div>
+                          </div>
+                        </div>
+                        <span class="switch">
+                          <input type="checkbox" id="toggle-regions" checked>
+                          <span class="slider gold"></span>
+                        </span>
+                      </label>
+                      <label class="mini-check-row" for="toggle-labels">
+                        <span>Qwen categorielabels tonen op de kaart</span>
+                        <input type="checkbox" id="toggle-labels" checked>
+                      </label>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Prijsfilter -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-eur"></i> Prijsfilter</span>
+                    <span class="card-hint" id="price-hint">Alle prijzen</span>
+                  </div>
+                  <div class="filter-card">
+                    <div class="pill-row" id="price-presets">
+                      <button type="button" class="chip-btn active" data-price="ALL">Alle</button>
+                      <button type="button" class="chip-btn" data-price="0-2.5">&le; &euro; 2,50</button>
+                      <button type="button" class="chip-btn" data-price="0-5">&le; &euro; 5</button>
+                      <button type="button" class="chip-btn" data-price="5-15">&euro; 5 &ndash; &euro; 15</button>
+                      <button type="button" class="chip-btn" data-price="15-999">&gt; &euro; 15</button>
+                    </div>
+                    <div class="slider-row">
+                      <span>Max prijs</span>
+                      <input type="range" id="max-price-slider" min="1" max="50" step="1" value="50">
+                      <span id="max-price-val">Geen max</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Zoom naar Overlap-regio -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-crosshairs"></i> Zoom naar Overlap-regio</span>
+                    <span>31 Qwen-clusters</span>
+                  </div>
+                  <div class="filter-card">
+                    <select id="region-select" class="styled-select">
+                      <option value="ALL">Alle 31 overlap-regio's (totaalbeeld)</option>
+                    </select>
+                    <div class="pill-row" id="quick-region-chips"></div>
+                    <div class="region-stats-box" id="region-stats-box"></div>
+                  </div>
+                </section>
+
+                <!-- Weergave stippen -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-adjust"></i> Weergave stippen</span>
+                  </div>
+                  <div class="filter-card">
+                    <div class="slider-row" style="margin-top:0;">
+                      <span>Stipgrootte</span>
+                      <input type="range" id="point-size-slider" min="2" max="10" step="1" value="5">
+                      <span id="point-size-val">5 px</span>
+                    </div>
+                    <div class="slider-row">
+                      <span>Dekking</span>
+                      <input type="range" id="point-alpha-slider" min="15" max="100" step="5" value="45">
+                      <span id="point-alpha-val">45%</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Kerncijfers -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-bar-chart"></i> Prijs &amp; Assortiment</span>
+                  </div>
+                  <div class="kpi-grid">
+                    <div class="kpi-card">
+                      <div class="kpi-value" style="color:#2563eb;">&euro; 2,89</div>
+                      <div class="kpi-label">Mediaan Action</div>
+                      <div class="kpi-note">76,6% kost &le; &euro; 5 (gem. &euro; 4,86)</div>
+                    </div>
+                    <div class="kpi-card">
+                      <div class="kpi-value" style="color:#dc2626;">&euro; 5,00</div>
+                      <div class="kpi-label">Mediaan HEMA</div>
+                      <div class="kpi-note">50,7% kost &le; &euro; 5 (gem. &euro; 11,68)</div>
+                    </div>
+                    <div class="kpi-card">
+                      <div class="kpi-value">15.969</div>
+                      <div class="kpi-label">Productfoto's</div>
+                      <div class="kpi-note">6.077 Action &middot; 9.892 HEMA</div>
+                    </div>
+                    <div class="kpi-card">
+                      <div class="kpi-value">31</div>
+                      <div class="kpi-label">Overlap-regio's</div>
+                      <div class="kpi-note">HDBSCAN + Qwen labels</div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Methodologie & Uitleg -->
+                <section class="section-block">
+                  <div class="section-label">
+                    <span><i class="fa fa-info-circle"></i> Hoe werkt deze AI-kaart?</span>
+                  </div>
+                  <div class="explain-card">
+                    <p>Elk punt op deze kaart is een artikel van <strong>Action</strong> (blauw) of <strong>HEMA</strong> (rood). Beweeg je muis over een stip voor de productfoto, naam en prijs.</p>
+                    <div class="pipeline-steps">
+                      <div class="pipe-step">
+                        <span class="pipe-num">1</span>
+                        <div><strong>SigLIP Image Embeddings:</strong> zet elke productfoto om in een vector op basis van visuele eigenschappen (vorm, kleur, producttype) &mdash; puur op beeld.</div>
+                      </div>
+                      <div class="pipe-step">
+                        <span class="pipe-num">2</span>
+                        <div><strong>2D UMAP-projectie:</strong> plaatst visueel vergelijkbare producten naast elkaar. Puur rode of puur blauwe gebieden laten het unieke assortiment van elke winkel zien.</div>
+                      </div>
+                      <div class="pipe-step">
+                        <span class="pipe-num">3</span>
+                        <div><strong>HDBSCAN + Qwen regio's:</strong> gouden stippellijnen markeren dichte clusters waar <em>beide</em> winkels sterk overlappen, automatisch benoemd door Qwen.</div>
+                      </div>
+                    </div>
+                    <button type="button" class="summary-jump-btn" onclick="openTab(null, 'summary-tab')">
+                      <span><i class="fa fa-table" style="margin-right:6px;"></i>Open volledige HDBSCAN Cluster-tabel</span>
+                      <i class="fa fa-arrow-right"></i>
+                    </button>
+                  </div>
+                </section>
+
+                <footer class="sidebar-footer">
+                  <div><strong>Tip:</strong> Gebruik het scrollwiel of de Bokeh-werkbalk rechtsboven in de grafiek om in te zoomen en te slepen, en klik op een regio om direct de Action- vs. HEMA-prijsverdeling te berekenen.</div>
+                </footer>
+              </div>
+            </aside>
+          </div>
        </div>
        
        <!-- Tab 2: Cluster Summary -->
@@ -1213,126 +1439,1234 @@ Bokeh.set_log_level("info");
     </script>
   
 <style>
-  /* Reset and base layout */
+  :root {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --action-blue: #2563eb;
+    --action-soft: #eff6ff;
+    --hema-red: #dc2626;
+    --hema-soft: #fef2f2;
+    --gold-accent: #b45309;
+    --gold-soft: #fffbeb;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
   html, body {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
     height: 100vh !important;
     display: flex;
     flex-direction: column;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #f4f6f9;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
-  
+
   .dashboard-header {
-    background-color: #2c3e50;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: white;
-    padding: 0 24px;
+    padding: 0 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 60px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    height: 54px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
     z-index: 1000;
     flex-shrink: 0;
   }
-  
+
   .dashboard-header .logo {
-    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.5px;
   }
-  
+
+  .hdr-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+  }
+
+  .hdr-tag.action { background: #2563eb; }
+  .hdr-tag.hema { background: #dc2626; }
+  .hdr-vs { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; }
+  .hdr-title { margin-left: 4px; color: #f8fafc; letter-spacing: -0.01em; }
+
   .tabs {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     height: 100%;
     align-items: center;
   }
-  
+
   .tab-btn {
     background: none;
     border: none;
-    color: #b0bec5;
-    padding: 0 20px;
+    color: #94a3b8;
+    padding: 0 16px;
     cursor: pointer;
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 600;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
     height: 100%;
     display: flex;
     align-items: center;
     border-bottom: 3px solid transparent;
   }
-  
+
   .tab-btn:hover {
     color: #ffffff;
     background-color: rgba(255, 255, 255, 0.05);
   }
-  
+
   .tab-btn.active {
     color: #ffffff;
-    border-bottom: 3px solid #3498db;
-    background-color: rgba(255, 255, 255, 0.08);
+    border-bottom: 3px solid #3b82f6;
+    background-color: rgba(255, 255, 255, 0.07);
   }
-  
+
   .tab-content-wrapper {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     position: relative;
     overflow: hidden;
     display: flex;
   }
-  
+
   .tab-content {
     display: none;
     height: 100%;
     width: 100%;
-    box-sizing: border-box;
   }
-  
+
   .tab-content.active {
     display: block;
   }
-  
-  #visualization-tab {
-    overflow: auto;
-    background-color: #fafafa;
-  }
-  
-  #summary-tab {
-    overflow-y: auto;
-    padding: 30px;
+
+  #visualization-tab.active {
+    display: flex;
+    overflow: hidden;
     background-color: #ffffff;
   }
-  
-  /* Make sure summary layout matches dashboard style */
+
+  .viz-shell {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .plot-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    background: #ffffff;
+    padding: 10px 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .bokeh-host {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .stage-pill {
+    position: absolute;
+    bottom: 16px;
+    left: 18px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 13px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+  }
+
+  .stage-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  .stage-reset-btn {
+    border: 1px solid var(--border-subtle);
+    background: #f8fafc;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .stage-reset-btn:hover {
+    background: #ffffff;
+    border-color: #94a3b8;
+  }
+
+  /* Right Sidebar */
+  .info-sidebar {
+    width: 430px;
+    min-width: 365px;
+    max-width: 450px;
+    height: 100%;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-subtle);
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar-hero {
+    position: relative;
+    padding: 18px 20px 15px 20px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 52%, #7f1d1d 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-hero::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(220, 38, 38, 0.14) 55%, transparent 72%);
+    pointer-events: none;
+  }
+
+  .hero-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+
+  .sidebar-hero h1 {
+    margin: 0 0 5px 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .sidebar-hero p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.48;
+    color: #cbd5e1;
+  }
+
+  .sidebar-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 18px 24px 18px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+  .section-block { margin-bottom: 18px; }
+  .section-block:last-child { margin-bottom: 0; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .section-action {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--action-blue);
+    cursor: pointer;
+    padding: 0;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .section-action:hover { text-decoration: underline; }
+
+  .search-wrap { position: relative; }
+
+  .search-wrap .fa-search {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 9px 32px 9px 34px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-input:focus {
+    background: #ffffff;
+    border-color: var(--action-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    display: none;
+    padding: 4px;
+  }
+
+  .quick-search-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .quick-search-label { font-size: 11px; color: var(--text-muted); margin-right: 2px; }
+
+  .search-preview-grid {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  .preview-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: border-color 0.14s ease, transform 0.12s ease;
+    min-width: 0;
+  }
+
+  .preview-item:hover { border-color: #94a3b8; transform: translateY(-1px); }
+
+  .preview-thumb {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+
+  .preview-meta { min-width: 0; flex: 1; }
+
+  .preview-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  .store-dot-mini {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .filter-stack { display: flex; flex-direction: column; gap: 8px; }
+
+  .filter-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .filter-card.active-action { background: #ffffff; border-color: rgba(37, 99, 235, 0.3); box-shadow: var(--shadow-sm); }
+  .filter-card.active-hema { background: #ffffff; border-color: rgba(220, 38, 38, 0.3); box-shadow: var(--shadow-sm); }
+  .filter-card.active-gold { background: #ffffff; border-color: rgba(180, 83, 9, 0.3); box-shadow: var(--shadow-sm); }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .filter-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+  .filter-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .filter-icon.action { background: var(--action-soft); color: var(--action-blue); }
+  .filter-icon.hema { background: var(--hema-soft); color: var(--hema-red); }
+  .filter-icon.gold { background: var(--gold-soft); color: var(--gold-accent); }
+
+  .filter-title { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+  .filter-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .count-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .count-pill.action { background: var(--action-soft); color: var(--action-blue); }
+  .count-pill.hema { background: var(--hema-soft); color: var(--hema-red); }
+  .count-pill.off { background: #e2e8f0; color: #64748b; }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #cbd5e1;
+    transition: 0.2s ease;
+    border-radius: 999px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: 0.2s ease;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  }
+
+  .switch input:checked + .slider.action { background-color: var(--action-blue); }
+  .switch input:checked + .slider.hema { background-color: var(--hema-red); }
+  .switch input:checked + .slider.gold { background-color: #d97706; }
+  .switch input:checked + .slider:before { transform: translateX(18px); }
+
+  .card-hint { font-size: 11px; font-weight: 600; color: var(--action-blue); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip-btn {
+    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip-btn:hover { border-color: #94a3b8; color: var(--text-primary); }
+  .chip-btn.active { background: var(--text-primary); border-color: var(--text-primary); color: #ffffff; }
+  .chip-btn.gold.active { background: #b45309; border-color: #b45309; color: #ffffff; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .slider-row span { white-space: nowrap; }
+  .slider-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--action-blue); cursor: pointer; }
+
+  .mini-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .mini-check-row input { accent-color: #d97706; cursor: pointer; }
+
+  .styled-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .styled-select:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14); }
+
+  .region-stats-box {
+    display: none;
+    margin-top: 9px;
+    padding: 10px 11px;
+    background: #ffffff;
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    border-radius: 9px;
+  }
+
+  .region-stats-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 7px;
+  }
+
+  .region-split-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+    margin-bottom: 7px;
+  }
+
+  .region-split-action { background: #2563eb; }
+  .region-split-hema { background: #dc2626; }
+
+  .region-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  .region-metric-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .region-metric-card strong { display: block; font-size: 13px; margin-bottom: 1px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  .kpi-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 10px 11px;
+  }
+
+  .kpi-value { font-size: 18px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; line-height: 1.15; }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+  .kpi-note { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+
+  .explain-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 13px;
+    font-size: 12.2px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .explain-card p { margin: 0 0 9px 0; }
+
+  .pipeline-steps { display: flex; flex-direction: column; gap: 7px; margin: 9px 0 11px 0; }
+
+  .pipe-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 9px;
+    font-size: 11.6px;
+    line-height: 1.45;
+  }
+
+  .pipe-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .summary-jump-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid rgba(37, 99, 235, 0.28);
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .summary-jump-btn:hover { background: #dbeafe; transform: translateY(-1px); }
+
+  .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .sidebar-footer strong { color: var(--text-secondary); }
+
+  #summary-tab {
+    overflow-y: auto;
+    padding: 28px;
+    background-color: #ffffff;
+  }
+
   #summary-tab .wrap {
     max-width: 1200px;
     margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+    html, body { height: auto !important; overflow: auto; }
+    .dashboard-header { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
+    .tab-btn { padding: 8px 12px; }
+    .viz-shell { flex-direction: column; height: auto; overflow: visible; }
+    .plot-stage { height: 64vh; min-height: 430px; flex: none; }
+    .info-sidebar { width: 100%; min-width: 0; max-width: none; height: auto; border-left: none; border-top: 1px solid var(--border-subtle); }
+    .sidebar-scroll { overflow-y: visible; }
   }
 </style>
 
 <script>
   function openTab(evt, tabId) {
-    var i, tabcontent, tablinks;
-    tabcontent = document.getElementsByClassName("tab-content");
-    for (i = 0; i < tabcontent.length; i++) {
+    var tabcontent = document.getElementsByClassName("tab-content");
+    for (var i = 0; i < tabcontent.length; i++) {
       tabcontent[i].classList.remove("active");
     }
-    tablinks = document.getElementsByClassName("tab-btn");
-    for (i = 0; i < tablinks.length; i++) {
-      tablinks[i].classList.remove("active");
+    var tablinks = document.getElementsByClassName("tab-btn");
+    for (var j = 0; j < tablinks.length; j++) {
+      var isTarget = tablinks[j].getAttribute("data-tab") === tabId;
+      tablinks[j].classList.toggle("active", isTarget);
     }
     document.getElementById(tabId).classList.add("active");
-    evt.currentTarget.classList.add("active");
-    
-    // Trigger window resize event to make Bokeh re-render / scale if necessary
     setTimeout(function() {
       window.dispatchEvent(new Event('resize'));
-    }, 50);
+    }, 60);
   }
+
+  (function initArticlesExplorerUI() {
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function decodeEntities(str) {
+      var el = document.createElement('textarea');
+      el.innerHTML = String(str || '');
+      return el.value;
+    }
+
+    function parsePrice(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      var s = String(val || '').replace(/[^0-9.,]/g, '').replace(',', '.');
+      var n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function extractImgSrc(hoverImgStr) {
+      var s = String(hoverImgStr || '');
+      var m = s.match(/src="([^"]+)"/i);
+      return m ? m[1] : '';
+    }
+
+    function pointInPolygon(x, y, polyX, polyY) {
+      var inside = false;
+      for (var i = 0, j = polyX.length - 1; i < polyX.length; j = i++) {
+        var xi = polyX[i], yi = polyY[i];
+        var xj = polyX[j], yj = polyY[j];
+        var intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function median(arr) {
+      if (!arr || arr.length === 0) return null;
+      var s = arr.slice().sort(function(a, b) { return a - b; });
+      var mid = Math.floor(s.length / 2);
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function waitForBokehDoc(cb) {
+      var tries = 0;
+      var t = setInterval(function() {
+        tries++;
+        if (window.Bokeh && window.Bokeh.documents && window.Bokeh.documents.length > 0) {
+          var doc = window.Bokeh.documents[0];
+          var fig = doc.get_model_by_id('p1013');
+          var aDS = doc.get_model_by_id('p1006');
+          var hDS = doc.get_model_by_id('p1009');
+          if (fig && aDS && hDS) {
+            clearInterval(t);
+            cb(doc, fig);
+            return;
+          }
+        }
+        if (tries > 200) clearInterval(t);
+      }, 80);
+    }
+
+    waitForBokehDoc(function(doc, fig) {
+      var actionRenderer = doc.get_model_by_id('p1050');
+      var hemaRenderer = doc.get_model_by_id('p1058');
+      var regionsRenderer = doc.get_model_by_id('p1068');
+      var labelsAnnotation = doc.get_model_by_id('p1074');
+      var actionGlyph = doc.get_model_by_id('p1047');
+      var hemaGlyph = doc.get_model_by_id('p1055');
+      var actionDS = doc.get_model_by_id('p1006');
+      var hemaDS = doc.get_model_by_id('p1009');
+      var regionsDS = doc.get_model_by_id('p1062');
+      var labelsDS = doc.get_model_by_id('p1071');
+
+      var hostEl = document.getElementById('bokeh-host');
+      function fitPlotToHost() {
+        if (!hostEl || hostEl.clientWidth < 50 || hostEl.clientHeight < 50) return;
+        try {
+          fig.sizing_mode = 'stretch_both';
+          fig.width = Math.floor(hostEl.clientWidth);
+          fig.height = Math.floor(hostEl.clientHeight);
+        } catch (e) {}
+      }
+      fitPlotToHost();
+      setTimeout(fitPlotToHost, 200);
+      window.addEventListener('resize', fitPlotToHost);
+
+      function snapshotDS(ds) {
+        var d = ds.data;
+        var x = Array.from(d.x);
+        var y = Array.from(d.y);
+        var name = Array.from(d.name);
+        var price = Array.from(d.price);
+        var hover_image = Array.from(d.hover_image);
+        var lowerName = name.map(function(s) { return String(s || '').toLowerCase(); });
+        var numPrice = price.map(parsePrice);
+        return { x: x, y: y, name: name, price: price, hover_image: hover_image, lowerName: lowerName, numPrice: numPrice, length: x.length };
+      }
+
+      var origAction = snapshotDS(actionDS);
+      var origHema = snapshotDS(hemaDS);
+
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      [origAction, origHema].forEach(function(src) {
+        for (var i = 0; i < src.length; i++) {
+          var xv = src.x[i], yv = src.y[i];
+          if (xv < minX) minX = xv;
+          if (xv > maxX) maxX = xv;
+          if (yv < minY) minY = yv;
+          if (yv > maxY) maxY = yv;
+        }
+      });
+      var padX = (maxX - minX) * 0.05;
+      var padY = (maxY - minY) * 0.05;
+      var fullBounds = { x0: minX - padX, x1: maxX + padX, y0: minY - padY, y1: maxY + padY };
+
+      function zoomToBounds(x0, x1, y0, y1) {
+        fig.x_range.setv({ start: x0, end: x1 });
+        fig.y_range.setv({ start: y0, end: y1 });
+      }
+
+      // Parse 31 HDBSCAN + Qwen regions
+      var regionsList = [];
+      if (regionsDS && labelsDS) {
+        var xsArr = regionsDS.data.xs || [];
+        var ysArr = regionsDS.data.ys || [];
+        var lblArr = labelsDS.data.label || [];
+        var seenNames = {};
+        for (var r = 0; r < xsArr.length; r++) {
+          var px = Array.from(xsArr[r]);
+          var py = Array.from(ysArr[r]);
+          var rawLabel = decodeEntities(lblArr[r] || ('Regio ' + (r + 1)));
+          seenNames[rawLabel] = (seenNames[rawLabel] || 0) + 1;
+          var displayName = seenNames[rawLabel] > 1 ? (rawLabel + ' (' + seenNames[rawLabel] + ')') : rawLabel;
+
+          var rx0 = Infinity, rx1 = -Infinity, ry0 = Infinity, ry1 = -Infinity;
+          for (var k = 0; k < px.length; k++) {
+            if (px[k] < rx0) rx0 = px[k];
+            if (px[k] > rx1) rx1 = px[k];
+            if (py[k] < ry0) ry0 = py[k];
+            if (py[k] > ry1) ry1 = py[k];
+          }
+          regionsList.push({
+            idx: r,
+            name: displayName,
+            px: px,
+            py: py,
+            bounds: { x0: rx0, x1: rx1, y0: ry0, y1: ry1 }
+          });
+        }
+      }
+
+      var regionSelect = document.getElementById('region-select');
+      var quickRegionChips = document.getElementById('quick-region-chips');
+      var regionStatsBox = document.getElementById('region-stats-box');
+
+      var sortedRegions = regionsList.slice().sort(function(a, b) {
+        return a.name.localeCompare(b.name);
+      });
+      sortedRegions.forEach(function(reg) {
+        var opt = document.createElement('option');
+        opt.value = String(reg.idx);
+        opt.textContent = reg.name;
+        regionSelect.appendChild(opt);
+      });
+
+      var featuredLabels = ['Home Cleaning', 'Home Fragrances', 'Kitchen Utensils', 'Office Supplies', 'Art Supplies', 'Toys and Games', 'Coffee Supplies', 'Storage Solutions'];
+      featuredLabels.forEach(function(lbl) {
+        var found = regionsList.find(function(r) { return r.name === lbl; });
+        if (!found) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn gold';
+        btn.setAttribute('data-reg-idx', String(found.idx));
+        btn.textContent = found.name;
+        btn.addEventListener('click', function() { selectRegion(String(found.idx)); });
+        quickRegionChips.appendChild(btn);
+      });
+
+      function selectRegion(val) {
+        regionSelect.value = val;
+        quickRegionChips.querySelectorAll('.chip-btn').forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-reg-idx') === val);
+        });
+
+        if (val === 'ALL') {
+          regionStatsBox.style.display = 'none';
+          zoomToBounds(fullBounds.x0, fullBounds.x1, fullBounds.y0, fullBounds.y1);
+          return;
+        }
+
+        var reg = regionsList[Number(val)];
+        if (!reg) return;
+        var dx = Math.max(0.6, (reg.bounds.x1 - reg.bounds.x0) * 0.35);
+        var dy = Math.max(0.6, (reg.bounds.y1 - reg.bounds.y0) * 0.35);
+        zoomToBounds(reg.bounds.x0 - dx, reg.bounds.x1 + dx, reg.bounds.y0 - dy, reg.bounds.y1 + dy);
+
+        var aPrices = [], hPrices = [];
+        for (var i = 0; i < origAction.length; i++) {
+          var ax = origAction.x[i], ay = origAction.y[i];
+          if (ax >= reg.bounds.x0 && ax <= reg.bounds.x1 && ay >= reg.bounds.y0 && ay <= reg.bounds.y1) {
+            if (pointInPolygon(ax, ay, reg.px, reg.py)) aPrices.push(origAction.numPrice[i]);
+          }
+        }
+        for (var j = 0; j < origHema.length; j++) {
+          var hx = origHema.x[j], hy = origHema.y[j];
+          if (hx >= reg.bounds.x0 && hx <= reg.bounds.x1 && hy >= reg.bounds.y0 && hy <= reg.bounds.y1) {
+            if (pointInPolygon(hx, hy, reg.px, reg.py)) hPrices.push(origHema.numPrice[j]);
+          }
+        }
+
+        var tot = aPrices.length + hPrices.length;
+        var aPct = tot > 0 ? Math.round((aPrices.length / tot) * 100) : 50;
+        var hPct = 100 - aPct;
+        var aMed = median(aPrices);
+        var hMed = median(hPrices);
+        var fmtEur = function(v) { return v !== null ? ('€ ' + v.toFixed(2).replace('.', ',')) : '-'; };
+
+        regionStatsBox.innerHTML =
+          '<div class="region-stats-title">' +
+            '<span>' + escapeHtml(reg.name) + '</span>' +
+            '<span style="font-size:11px;color:#64748b;">' + tot + ' artikelen</span>' +
+          '</div>' +
+          '<div class="region-split-bar">' +
+            '<div class="region-split-action" style="width:' + aPct + '%;"></div>' +
+            '<div class="region-split-hema" style="width:' + hPct + '%;"></div>' +
+          '</div>' +
+          '<div class="region-metrics">' +
+            '<div class="region-metric-card">' +
+              '<strong style="color:#2563eb;">Action: ' + aPrices.length + ' (' + aPct + '%)</strong>' +
+              'Mediaan: ' + fmtEur(aMed) +
+            '</div>' +
+            '<div class="region-metric-card">' +
+              '<strong style="color:#dc2626;">HEMA: ' + hPrices.length + ' (' + hPct + '%)</strong>' +
+              'Mediaan: ' + fmtEur(hMed) +
+            '</div>' +
+          '</div>';
+        regionStatsBox.style.display = 'block';
+      }
+
+      regionSelect.addEventListener('change', function() { selectRegion(regionSelect.value); });
+
+      var searchQuery = '';
+      var priceMin = 0;
+      var priceMax = Infinity;
+
+      var searchInput = document.getElementById('prod-search');
+      var searchClear = document.getElementById('prod-search-clear');
+      var previewGrid = document.getElementById('search-preview-grid');
+      var toggleAction = document.getElementById('toggle-action');
+      var toggleHema = document.getElementById('toggle-hema');
+      var toggleRegions = document.getElementById('toggle-regions');
+      var toggleLabels = document.getElementById('toggle-labels');
+      var cardAction = document.getElementById('card-action');
+      var cardHema = document.getElementById('card-hema');
+      var cardRegions = document.getElementById('card-regions');
+      var badgeAction = document.getElementById('badge-action');
+      var badgeHema = document.getElementById('badge-hema');
+      var liveActionCount = document.getElementById('live-action-count');
+      var liveHemaCount = document.getElementById('live-hema-count');
+      var totalVisibleHint = document.getElementById('total-visible-hint');
+      var pricePresets = document.querySelectorAll('#price-presets .chip-btn');
+      var maxPriceSlider = document.getElementById('max-price-slider');
+      var maxPriceVal = document.getElementById('max-price-val');
+      var priceHint = document.getElementById('price-hint');
+      var pointSizeSlider = document.getElementById('point-size-slider');
+      var pointSizeVal = document.getElementById('point-size-val');
+      var pointAlphaSlider = document.getElementById('point-alpha-slider');
+      var pointAlphaVal = document.getElementById('point-alpha-val');
+
+      function filterSource(orig) {
+        var q = searchQuery.trim().toLowerCase();
+        var x = [], y = [], name = [], price = [], hover_image = [];
+        for (var i = 0; i < orig.length; i++) {
+          var p = orig.numPrice[i];
+          if (p < priceMin || p > priceMax) continue;
+          if (q.length > 0 && orig.lowerName[i].indexOf(q) === -1) continue;
+          x.push(orig.x[i]);
+          y.push(orig.y[i]);
+          name.push(orig.name[i]);
+          price.push(orig.price[i]);
+          hover_image.push(orig.hover_image[i]);
+        }
+        return { x: x, y: y, name: name, price: price, hover_image: hover_image };
+      }
+
+      function renderProductPreviews(fAction, fHema) {
+        var q = searchQuery.trim();
+        if (q.length < 2) {
+          previewGrid.style.display = 'none';
+          previewGrid.innerHTML = '';
+          return;
+        }
+        var items = [];
+        var maxEach = 3;
+        if (toggleAction.checked) {
+          for (var i = 0; i < Math.min(maxEach, fAction.name.length); i++) {
+            items.push({ store: 'Action', color: '#2563eb', x: fAction.x[i], y: fAction.y[i], name: fAction.name[i], price: fAction.price[i], img: extractImgSrc(fAction.hover_image[i]) });
+          }
+        }
+        if (toggleHema.checked) {
+          for (var j = 0; j < Math.min(maxEach, fHema.name.length); j++) {
+            items.push({ store: 'HEMA', color: '#dc2626', x: fHema.x[j], y: fHema.y[j], name: fHema.name[j], price: fHema.price[j], img: extractImgSrc(fHema.hover_image[j]) });
+          }
+        }
+        if (items.length === 0) {
+          previewGrid.style.display = 'block';
+          previewGrid.innerHTML = '<div style="font-size:11.5px;color:#64748b;padding:4px 2px;">Geen producten gevonden voor "' + escapeHtml(q) + '" binnen het huidige prijsfilter.</div>';
+          return;
+        }
+        previewGrid.style.display = 'grid';
+        previewGrid.innerHTML = '';
+        items.forEach(function(it) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preview-item';
+          btn.title = 'Klik om naar dit product in te zoomen';
+          var pNum = parsePrice(it.price);
+          btn.innerHTML =
+            (it.img ? '<img class="preview-thumb" src="' + it.img + '" alt="">' : '') +
+            '<div class="preview-meta">' +
+              '<div class="preview-name">' + escapeHtml(it.name) + '</div>' +
+              '<div class="preview-sub"><span class="store-dot-mini" style="background:' + it.color + ';"></span>' + it.store + ' &middot; &euro; ' + pNum.toFixed(2).replace('.', ',') + '</div>' +
+            '</div>';
+          btn.addEventListener('click', function() {
+            zoomToBounds(it.x - 1.2, it.x + 1.2, it.y - 1.2, it.y + 1.2);
+          });
+          previewGrid.appendChild(btn);
+        });
+      }
+
+      function applyAllFilters() {
+        var fAction = filterSource(origAction);
+        var fHema = filterSource(origHema);
+        actionDS.data = fAction;
+        hemaDS.data = fHema;
+
+        var showA = toggleAction.checked;
+        var showH = toggleHema.checked;
+        if (actionRenderer) actionRenderer.visible = showA;
+        if (hemaRenderer) hemaRenderer.visible = showH;
+
+        var aCount = showA ? fAction.x.length : 0;
+        var hCount = showH ? fHema.x.length : 0;
+        var tot = aCount + hCount;
+
+        cardAction.classList.toggle('active-action', showA);
+        cardHema.classList.toggle('active-hema', showH);
+        badgeAction.textContent = showA ? aCount.toLocaleString('nl-NL') : 'Uit';
+        badgeAction.className = 'count-pill ' + (showA ? 'action' : 'off');
+        badgeHema.textContent = showH ? hCount.toLocaleString('nl-NL') : 'Uit';
+        badgeHema.className = 'count-pill ' + (showH ? 'hema' : 'off');
+        liveActionCount.textContent = aCount.toLocaleString('nl-NL');
+        liveHemaCount.textContent = hCount.toLocaleString('nl-NL');
+        totalVisibleHint.textContent = tot.toLocaleString('nl-NL') + ' zichtbaar';
+
+        renderProductPreviews(fAction, fHema);
+      }
+
+      toggleAction.addEventListener('change', applyAllFilters);
+      toggleHema.addEventListener('change', applyAllFilters);
+      toggleRegions.addEventListener('change', function() {
+        var on = toggleRegions.checked;
+        cardRegions.classList.toggle('active-gold', on);
+        if (regionsRenderer) regionsRenderer.visible = on;
+      });
+      toggleLabels.addEventListener('change', function() {
+        if (labelsAnnotation) labelsAnnotation.visible = toggleLabels.checked;
+      });
+
+      var searchTimer = null;
+      searchInput.addEventListener('input', function() {
+        searchQuery = searchInput.value;
+        searchClear.style.display = searchQuery.length > 0 ? 'block' : 'none';
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(applyAllFilters, 90);
+      });
+      searchClear.addEventListener('click', function() {
+        searchInput.value = '';
+        searchQuery = '';
+        searchClear.style.display = 'none';
+        applyAllFilters();
+        searchInput.focus();
+      });
+      document.querySelectorAll('[data-quick-q]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var q = btn.getAttribute('data-quick-q');
+          searchInput.value = q;
+          searchQuery = q;
+          searchClear.style.display = 'block';
+          applyAllFilters();
+        });
+      });
+
+      pricePresets.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          pricePresets.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var mode = btn.getAttribute('data-price');
+          if (mode === 'ALL') {
+            priceMin = 0; priceMax = Infinity;
+            maxPriceSlider.value = '50';
+            maxPriceVal.textContent = 'Geen max';
+            priceHint.textContent = 'Alle prijzen';
+          } else {
+            var parts = mode.split('-');
+            priceMin = Number(parts[0]);
+            priceMax = Number(parts[1]) >= 999 ? Infinity : Number(parts[1]);
+            maxPriceSlider.value = priceMax === Infinity ? '50' : String(Math.min(50, Math.ceil(priceMax)));
+            maxPriceVal.textContent = priceMax === Infinity ? 'Geen max' : ('€ ' + priceMax.toFixed(2).replace('.', ','));
+            priceHint.textContent = btn.textContent;
+          }
+          applyAllFilters();
+        });
+      });
+
+      maxPriceSlider.addEventListener('input', function() {
+        var v = Number(maxPriceSlider.value);
+        pricePresets.forEach(function(b) { b.classList.remove('active'); });
+        priceMin = 0;
+        if (v >= 50) {
+          priceMax = Infinity;
+          maxPriceVal.textContent = 'Geen max';
+          priceHint.textContent = 'Alle prijzen';
+          pricePresets[0].classList.add('active');
+        } else {
+          priceMax = v;
+          maxPriceVal.textContent = '€ ' + v;
+          priceHint.textContent = 'Tot € ' + v;
+        }
+        applyAllFilters();
+      });
+
+      pointSizeSlider.addEventListener('input', function() {
+        var sz = Number(pointSizeSlider.value);
+        pointSizeVal.textContent = sz + ' px';
+        if (actionGlyph) actionGlyph.size = sz;
+        if (hemaGlyph) hemaGlyph.size = sz;
+      });
+
+      pointAlphaSlider.addEventListener('input', function() {
+        var a = Number(pointAlphaSlider.value) / 100;
+        pointAlphaVal.textContent = pointAlphaSlider.value + '%';
+        if (actionGlyph) actionGlyph.fill_alpha = a;
+        if (hemaGlyph) hemaGlyph.fill_alpha = Math.min(1, a + 0.1);
+      });
+
+      document.getElementById('btn-reset-zoom').addEventListener('click', function() {
+        selectRegion('ALL');
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', function() {
+        searchInput.value = '';
+        searchQuery = '';
+        searchClear.style.display = 'none';
+        toggleAction.checked = true;
+        toggleHema.checked = true;
+        toggleRegions.checked = true;
+        toggleLabels.checked = true;
+        cardRegions.classList.add('active-gold');
+        if (regionsRenderer) regionsRenderer.visible = true;
+        if (labelsAnnotation) labelsAnnotation.visible = true;
+        priceMin = 0;
+        priceMax = Infinity;
+        pricePresets.forEach(function(b, idx) { b.classList.toggle('active', idx === 0); });
+        maxPriceSlider.value = '50';
+        maxPriceVal.textContent = 'Geen max';
+        priceHint.textContent = 'Alle prijzen';
+        pointSizeSlider.value = '5';
+        pointSizeVal.textContent = '5 px';
+        if (actionGlyph) { actionGlyph.size = 5; actionGlyph.fill_alpha = 0.35; }
+        if (hemaGlyph) { hemaGlyph.size = 5; hemaGlyph.fill_alpha = 0.55; }
+        pointAlphaSlider.value = '45';
+        pointAlphaVal.textContent = '45%';
+        selectRegion('ALL');
+        applyAllFilters();
+      });
+    });
+  })();
 </script>
 </body>
 </html>

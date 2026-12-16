@@ -1096,6 +1096,54 @@
             line-height: 1;
         }
 
+        /* Sister-map Banner */
+        .sister-card {
+            display: block;
+            text-decoration: none !important;
+            background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+            border: 1px solid rgba(79, 70, 229, 0.24);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text-primary);
+            transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sister-card:hover {
+            transform: translateY(-1px);
+            border-color: rgba(79, 70, 229, 0.5);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+            color: var(--text-primary);
+        }
+
+        .sister-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #4f46e5;
+            margin-bottom: 4px;
+        }
+
+        .sister-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .sister-desc {
+            font-size: 11.8px;
+            line-height: 1.48;
+            color: var(--text-secondary);
+        }
+
         /* Responsive Mobile / Narrow Viewports */
         @media (max-width: 920px) {
             html, body {
@@ -1156,6 +1204,20 @@
                         </button>
                         <div id="search-results" class="search-results"></div>
                     </div>
+                </section>
+
+                <!-- Relatie met zusterkaart -->
+                <section class="section-block">
+                    <a class="sister-card" href="amsterdam_parking.html">
+                        <div class="sister-kicker"><i class="fa fa-exchange"></i> Tweeluik &middot; Zusterkaart</div>
+                        <div class="sister-title-row">
+                            <span>Bekijk ook: Inwoners &amp; Garages</span>
+                            <i class="fa fa-arrow-right"></i>
+                        </div>
+                        <div class="sister-desc">
+                            Deze kaart toont de <strong>aanbodkant</strong> (parkeervakken per inwoner naast de 99 garages). De zusterkaart <strong>amsterdam_parking.html</strong> toont de <strong>vraagkant</strong>: het aantal inwoners en de bevolkingsdichtheid over alle 394 buurten naast exact dezelfde garages.
+                        </div>
+                    </a>
                 </section>
 
                 <!-- Interactieve Filters -->
