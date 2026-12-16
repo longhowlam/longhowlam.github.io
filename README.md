@@ -49,8 +49,3 @@ Naast de 15 meest recente visualisaties bevat deze repository ook oudere experim
 - **Notebooks & overige bestanden:** o.a. TCS Marathon-analyse (`analysis_age_vs_finish_time.ipynb`, `scrape_tcs_marathon.py`), PDF-presentaties (`DataViz_20191010.pdf`, `GGDREPORT.pdf`, `SHELLREPORT.pdf`).
 
 ---
-
-## Een nieuwe HTML-pagina toevoegen
-
-1. Upload het nieuwe `.html`-bestand in de root van deze repository. GitHub Pages publiceert het automatisch op `https://longhowlam.github.io/<bestandsnaam>.html`.
-2. Voeg een nieuw item toe bovenaan de `PROJECTS`-lijst in `index.html` (en eventueel de tabel in deze `README.md`) om de overzichtspagina bij te werken.
