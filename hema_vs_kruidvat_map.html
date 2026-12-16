@@ -1,8 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="nl">
 <head>
-    
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>HEMA vs. Kruidvat — Locatiescores in Nederland</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -13,49 +18,840 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
-    
-            <meta name="viewport" content="width=device-width,
-                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <style>
-                #map_4c3e47bbf6130b834d419ea417eda8b1 {
-                    position: relative;
-                    width: 100.0%;
-                    height: 100.0%;
-                    left: 0.0%;
-                    top: 0.0%;
-                }
-                .leaflet-container { font-size: 1rem; }
-            </style>
 
-            <style>html, body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                padding: 0;
-            }
-            </style>
+    <script>
+        L_NO_TOUCH = false;
+        L_DISABLE_3D = false;
+    </script>
 
-            <style>#map {
-                position:absolute;
-                top:0;
-                bottom:0;
-                right:0;
-                left:0;
-                }
-            </style>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-subtle: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --hema-blue: #00a4e4;
+            --hema-blue-dark: #0284c7;
+            --hema-soft: #f0f9ff;
+            --kruidvat-red: #e21836;
+            --kruidvat-soft: #fff1f2;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
 
-            <script>
-                L_NO_TOUCH = false;
-                L_DISABLE_3D = false;
-            </script>
+        * { box-sizing: border-box; }
 
-        
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .map-stage {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 100%;
+            background: #e2e8f0;
+        }
+
+        #map_4c3e47bbf6130b834d419ea417eda8b1 {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+        }
+
+        .leaflet-container { font-size: 1rem; font-family: 'Inter', sans-serif; }
+
+        .stage-pill {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 7px 14px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+            pointer-events: none;
+        }
+
+        .stage-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .map-reset-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 14px;
+            z-index: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .map-reset-btn:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+        }
+
+        /* Crisp Dark Tooltips */
+        .retail-tooltip {
+            background: rgba(15, 23, 42, 0.94) !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            border-radius: 10px !important;
+            color: #f8fafc !important;
+            padding: 9px 12px !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28) !important;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .retail-tooltip.leaflet-tooltip-top::before { border-top-color: rgba(15, 23, 42, 0.94); }
+        .retail-tooltip.leaflet-tooltip-bottom::before { border-bottom-color: rgba(15, 23, 42, 0.94); }
+        .retail-tooltip.leaflet-tooltip-left::before { border-left-color: rgba(15, 23, 42, 0.94); }
+        .retail-tooltip.leaflet-tooltip-right::before { border-right-color: rgba(15, 23, 42, 0.94); }
+
+        .tt-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .tt-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .tt-score {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            color: #ffffff;
+        }
+
+        .retail-tooltip table { border-collapse: collapse; width: 100%; }
+        .retail-tooltip th { padding: 2px 12px 2px 0; font-size: 11px; font-weight: 500; color: #94a3b8; text-align: left; }
+        .retail-tooltip td { padding: 2px 0; font-size: 11.5px; font-weight: 600; color: #f8fafc; text-align: right; }
+
+        /* Right Sidebar */
+        .info-sidebar {
+            width: 430px;
+            min-width: 365px;
+            max-width: 450px;
+            height: 100%;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-subtle);
+            box-shadow: -8px 0 30px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            z-index: 900;
+        }
+
+        .sidebar-hero {
+            position: relative;
+            padding: 21px 22px 17px 22px;
+            background: linear-gradient(135deg, #0369a1 0%, #0f172a 52%, #9f1239 100%);
+            color: #ffffff;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-hero::after {
+            content: "";
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 164, 228, 0.3) 0%, rgba(226, 24, 54, 0.16) 55%, transparent 72%);
+            pointer-events: none;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            color: #ffffff;
+        }
+
+        .brand-tag.hema { background: var(--hema-blue); }
+        .brand-tag.kruidvat { background: var(--kruidvat-red); }
+
+        .sidebar-hero h1 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.24;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .sidebar-hero p {
+            margin: 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .sidebar-scroll {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 18px 20px 26px 20px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+        .section-block { margin-bottom: 20px; }
+        .section-block:last-child { margin-bottom: 0; }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            margin-bottom: 9px;
+        }
+
+        .section-action {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--hema-blue-dark);
+            cursor: pointer;
+            padding: 0;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .section-action:hover { text-decoration: underline; }
+
+        /* Filter Cards & Switches */
+        .filter-stack { display: flex; flex-direction: column; gap: 9px; }
+
+        .filter-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .filter-card.active-hema { background: #ffffff; border-color: rgba(0, 164, 228, 0.35); box-shadow: var(--shadow-sm); }
+        .filter-card.active-kruidvat { background: #ffffff; border-color: rgba(226, 24, 54, 0.32); box-shadow: var(--shadow-sm); }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .filter-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .filter-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .filter-icon.hema { background: var(--hema-soft); color: var(--hema-blue-dark); }
+        .filter-icon.kruidvat { background: var(--kruidvat-soft); color: var(--kruidvat-red); }
+
+        .filter-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+        .filter-subtitle { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+        .count-pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        .count-pill.hema { background: var(--hema-soft); color: var(--hema-blue-dark); }
+        .count-pill.kruidvat { background: var(--kruidvat-soft); color: var(--kruidvat-red); }
+        .count-pill.off { background: #e2e8f0; color: #64748b; }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.2s ease;
+            border-radius: 999px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.2s ease;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+        }
+
+        .switch input:checked + .slider.hema { background-color: var(--hema-blue); }
+        .switch input:checked + .slider.kruidvat { background-color: var(--kruidvat-red); }
+        .switch input:checked + .slider:before { transform: translateX(18px); }
+
+        .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+        .chip-btn {
+            border: 1px solid var(--border-subtle);
+            background: #ffffff;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .chip-btn:hover { border-color: #94a3b8; color: var(--text-primary); }
+        .chip-btn.active { background: var(--text-primary); border-color: var(--text-primary); color: #ffffff; }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 9px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .slider-row span { white-space: nowrap; }
+        .slider-row input[type="range"] { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; accent-color: var(--hema-blue-dark); cursor: pointer; }
+
+        /* Basemap Picker */
+        .basemap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+        .basemap-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 6px 7px 6px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+        }
+
+        .basemap-btn:hover { border-color: #94a3b8; background: #ffffff; transform: translateY(-1px); }
+        .basemap-btn.active { border-color: var(--hema-blue-dark); background: var(--hema-soft); }
+
+        .basemap-swatch { width: 100%; height: 21px; border-radius: 5px; border: 1px solid rgba(15, 23, 42, 0.12); }
+        .basemap-swatch.pdok-gray { background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 60%, #94a3b8 100%); }
+        .basemap-swatch.pdok-std { background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #fed7aa 100%); }
+        .basemap-swatch.pdok-pastel { background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 50%, #fef9c3 100%); }
+        .basemap-swatch.pdok-aero { background: linear-gradient(135deg, #14532d 0%, #1e3a5f 55%, #3f6212 100%); }
+        .basemap-swatch.esri-light { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%); }
+        .basemap-swatch.esri-dark { background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%); }
+
+        .basemap-name { font-size: 11px; font-weight: 700; color: var(--text-primary); line-height: 1.1; text-align: center; }
+        .basemap-sub { font-size: 9.5px; color: var(--text-muted); line-height: 1; }
+
+        /* Store Spotlight Inspector */
+        .spotlight-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .spotlight-empty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .spotlight-empty i { font-size: 18px; color: var(--hema-blue-dark); flex-shrink: 0; }
+
+        .spot-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .spot-name { font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }
+
+        .score-bar-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+        .spot-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .spot-cell {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 9px;
+        }
+
+        .spot-cell-val { font-size: 13.5px; font-weight: 800; color: var(--text-primary); }
+        .spot-cell-lbl { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+        .rival-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .rival-box:hover { border-color: #64748b; background: #ffffff; color: var(--text-primary); }
+
+        /* Comparison Table / KPI Grid */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            font-size: 12px;
+        }
+
+        .compare-table th, .compare-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .compare-table tr:last-child td { border-bottom: none; }
+        .compare-table thead th { background: #f1f5f9; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+        .compare-table td:first-child { font-weight: 600; color: var(--text-secondary); }
+        .compare-table td:nth-child(2) { text-align: right; font-weight: 700; color: var(--hema-blue-dark); }
+        .compare-table td:nth-child(3) { text-align: right; font-weight: 700; color: var(--kruidvat-red); }
+
+        /* Explanation Card */
+        .explain-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 14px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .explain-card p { margin: 0 0 9px 0; }
+        .explain-card p:last-child { margin-bottom: 0; }
+
+        .factor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin: 9px 0 10px 0;
+        }
+
+        .factor-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Top A1 Highlights */
+        .top-list { display: flex; flex-direction: column; gap: 6px; }
+
+        .top-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            text-align: left;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+        }
+
+        .top-item:hover { background: #ffffff; border-color: #94a3b8; transform: translateX(2px); }
+
+        .top-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .top-item-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .top-item-sub { font-size: 10.5px; color: var(--text-muted); }
+        .top-item-score { font-weight: 800; font-size: 12px; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+
+        .sidebar-footer {
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .sidebar-footer strong { color: var(--text-secondary); }
+
+        @media (max-width: 920px) {
+            html, body { overflow: auto; }
+            .app-shell { flex-direction: column; height: auto; min-height: 100vh; overflow: visible; }
+            .map-stage { height: 62vh; min-height: 430px; flex: none; }
+            .info-sidebar { width: 100%; min-width: 0; max-width: none; height: auto; border-left: none; border-top: 1px solid var(--border-subtle); }
+            .sidebar-scroll { overflow-y: visible; }
+        }
+    </style>
 </head>
 <body>
-    
-    
-            <div class="folium-map" id="map_4c3e47bbf6130b834d419ea417eda8b1" ></div>
-        
+    <div class="app-shell">
+        <main class="map-stage">
+            <div class="folium-map" id="map_4c3e47bbf6130b834d419ea417eda8b1"></div>
+            <div class="stage-pill">
+                <span><span class="stage-dot" style="background:#00a4e4;"></span><span id="live-hema-count">478</span> HEMA</span>
+                <span><span class="stage-dot" style="background:#e21836;"></span><span id="live-kruidvat-count">965</span> Kruidvat</span>
+                <span style="color:#64748b;">Gem. <strong id="live-avg-score" style="color:#0f172a;">2,56</strong></span>
+            </div>
+            <button type="button" class="map-reset-btn" id="btn-reset-view" title="Zoom terug naar heel Nederland">
+                <i class="fa-solid fa-compress"></i> Heel Nederland
+            </button>
+        </main>
+
+        <aside class="info-sidebar" aria-label="Uitleg en filters HEMA vs Kruidvat">
+            <header class="sidebar-hero">
+                <div class="hero-kicker">
+                    <span class="brand-tag hema">HEMA</span>
+                    <span>vs.</span>
+                    <span class="brand-tag kruidvat">KRUIDVAT</span>
+                    <span>&middot; Retail Geo NL</span>
+                </div>
+                <h1>Locatiescores in Nederland</h1>
+                <p>Waar staan de 1.443 winkels van HEMA (blauw) en Kruidvat (rood), en hoe aantrekkelijk is hun plek op basis van trekpleisters, horeca, woonoppervlak en voetgangerszones?</p>
+            </header>
+
+            <div class="sidebar-scroll">
+                <!-- Keten-filters -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-sliders"></i> Winkelketens &amp; Scorefilter</span>
+                        <button type="button" class="section-action" id="btn-reset-filters">Alles resetten</button>
+                    </div>
+                    <div class="filter-stack">
+                        <div class="filter-card active-hema" id="card-hema">
+                            <label class="filter-row" for="toggle-hema">
+                                <div class="filter-info">
+                                    <div class="filter-icon hema"><i class="fa-solid fa-store"></i></div>
+                                    <div>
+                                        <div class="filter-title">HEMA <span class="count-pill hema" id="badge-hema">478</span></div>
+                                        <div class="filter-subtitle" id="sub-hema">Blauwe stippen &middot; gem. score 2,63</div>
+                                    </div>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-hema" checked />
+                                    <span class="slider hema"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="filter-card active-kruidvat" id="card-kruidvat">
+                            <label class="filter-row" for="toggle-kruidvat">
+                                <div class="filter-info">
+                                    <div class="filter-icon kruidvat"><i class="fa-solid fa-bag-shopping"></i></div>
+                                    <div>
+                                        <div class="filter-title">Kruidvat <span class="count-pill kruidvat" id="badge-kruidvat">965</span></div>
+                                        <div class="filter-subtitle" id="sub-kruidvat">Rode stippen &middot; gem. score 2,52</div>
+                                    </div>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-kruidvat" checked />
+                                    <span class="slider kruidvat"></span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <!-- Locatiescore & Omgevingsfilters -->
+                        <div class="filter-card">
+                            <div class="pill-row" id="score-presets">
+                                <button type="button" class="chip-btn active" data-score-range="1-10">Alle (1&ndash;10)</button>
+                                <button type="button" class="chip-btn" data-score-range="5-10">A-locaties (&ge; 5)</button>
+                                <button type="button" class="chip-btn" data-score-range="7-10">Top A1 (&ge; 7)</button>
+                                <button type="button" class="chip-btn" data-score-range="1-2.5">Wijk &amp; dorp (&le; 2,5)</button>
+                            </div>
+                            <div class="slider-row">
+                                <span>Min. score</span>
+                                <input type="range" id="min-score-slider" min="1" max="9" step="0.5" value="1" />
+                                <span id="min-score-val">&ge; 1,0</span>
+                            </div>
+                            <div class="slider-row">
+                                <span>Min. trekpleisters</span>
+                                <input type="range" id="min-magnets-slider" min="0" max="200" step="10" value="0" />
+                                <span id="min-magnets-val">Alle</span>
+                            </div>
+                            <div class="slider-row">
+                                <span>Stipgrootte</span>
+                                <input type="range" id="radius-scale-slider" min="0.8" max="2.4" step="0.2" value="1.0" />
+                                <span id="radius-scale-val">1,0&times;</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Snel naar winkelstad -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-location-dot"></i> Zoom naar winkelstad</span>
+                    </div>
+                    <div class="pill-row" id="city-chips">
+                        <button type="button" class="chip-btn" data-city="52.3702,4.8952,14">Amsterdam</button>
+                        <button type="button" class="chip-btn" data-city="51.9225,4.4792,14">Rotterdam</button>
+                        <button type="button" class="chip-btn" data-city="52.0907,5.1214,14">Utrecht</button>
+                        <button type="button" class="chip-btn" data-city="52.0785,4.3135,14">Den Haag</button>
+                        <button type="button" class="chip-btn" data-city="51.4381,5.4752,14">Eindhoven</button>
+                        <button type="button" class="chip-btn" data-city="53.2194,6.5665,14">Groningen</button>
+                        <button type="button" class="chip-btn" data-city="50.8514,5.6910,14">Maastricht</button>
+                        <button type="button" class="chip-btn" data-city="52.3812,4.6368,14">Haarlem</button>
+                    </div>
+                </section>
+
+                <!-- Achtergrondkaart kiezen -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-globe"></i> Achtergrondkaart</span>
+                        <span id="active-basemap-label">PDOK Grijs</span>
+                    </div>
+                    <div class="basemap-grid" id="basemap-picker">
+                        <button type="button" class="basemap-btn active" data-basemap="pdok_grijs">
+                            <span class="basemap-swatch pdok-gray"></span>
+                            <span class="basemap-name">PDOK Grijs</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_standaard">
+                            <span class="basemap-swatch pdok-std"></span>
+                            <span class="basemap-name">PDOK NL</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_pastel">
+                            <span class="basemap-swatch pdok-pastel"></span>
+                            <span class="basemap-name">PDOK Pastel</span>
+                            <span class="basemap-sub">Kadaster</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="pdok_luchtfoto">
+                            <span class="basemap-swatch pdok-aero"></span>
+                            <span class="basemap-name">Luchtfoto</span>
+                            <span class="basemap-sub">PDOK HR</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="esri_light">
+                            <span class="basemap-swatch esri-light"></span>
+                            <span class="basemap-name">Esri Licht</span>
+                            <span class="basemap-sub">Light Gray</span>
+                        </button>
+                        <button type="button" class="basemap-btn" data-basemap="esri_dark">
+                            <span class="basemap-swatch esri-dark"></span>
+                            <span class="basemap-name">Esri Donker</span>
+                            <span class="basemap-sub">Dark Gray</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Live Winkel-inspectie + Dichtstbijzijnde Concurrent -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-crosshairs"></i> Winkel-inspectie</span>
+                        <span>Klik op een stip op de kaart</span>
+                    </div>
+                    <div class="spotlight-card" id="store-spotlight">
+                        <div class="spotlight-empty">
+                            <i class="fa-solid fa-hand-pointer"></i>
+                            <div>Klik op een blauwe (HEMA) of rode (Kruidvat) stip om alle 4 omgevingsfactoren én de afstand tot de dichtstbijzijnde concurrent te bekijken.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Vergelijking HEMA vs Kruidvat -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-scale-balanced"></i> HEMA vs. Kruidvat in cijfers</span>
+                    </div>
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Kenmerk</th>
+                                <th style="text-align:right;color:#0284c7;">HEMA</th>
+                                <th style="text-align:right;color:#e21836;">Kruidvat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Aantal winkels</td><td>478</td><td>965</td></tr>
+                            <tr><td>Gem. locatiescore</td><td>2,63</td><td>2,52</td></tr>
+                            <tr><td>A-locaties (&ge; 5,0)</td><td>36</td><td>58</td></tr>
+                            <tr><td>Gem. trekpleisters</td><td>32,6</td><td>23,4</td></tr>
+                            <tr><td>Gem. horeca</td><td>55,5</td><td>40,3</td></tr>
+                            <tr><td>Gem. voetgangerszone</td><td>4,7 km</td><td>4,3 km</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Uitleg Locatiescore -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-circle-info"></i> Hoe werkt de locatiescore?</span>
+                    </div>
+                    <div class="explain-card">
+                        <p>Elke stip toont een <strong>locatiescore (1,0 &ndash; 10,0)</strong>: hoe groter de stip, hoe aantrekkelijker de directe winkelomgeving op basis van vier factoren:</p>
+                        <div class="factor-grid">
+                            <div class="factor-pill"><i class="fa-solid fa-magnet" style="color:#0284c7;"></i>Trekpleisters</div>
+                            <div class="factor-pill"><i class="fa-solid fa-utensils" style="color:#d97706;"></i>Horeca</div>
+                            <div class="factor-pill"><i class="fa-solid fa-house" style="color:#16a34a;"></i>Woonoppervlak</div>
+                            <div class="factor-pill"><i class="fa-solid fa-person-walking" style="color:#7c3aed;"></i>Voetgangerszones</div>
+                        </div>
+                        <p><strong>Opvallend patroon:</strong> Kruidvat heeft ruim <strong>2&times; zoveel winkels</strong> als HEMA en is daardoor veel vaker aanwezig in dorpskernen en wijkwinkelcentra. HEMA scoort gemiddeld iets hoger op centrale A-locaties met meer horeca en trekpleisters rondom de winkel.</p>
+                    </div>
+                </section>
+
+                <!-- Top A1 Winkellocaties -->
+                <section class="section-block">
+                    <div class="section-label">
+                        <span><i class="fa-solid fa-trophy"></i> Hoogst scorende A1-locaties</span>
+                        <span>Klik om in te zoomen</span>
+                    </div>
+                    <div class="top-list" id="top-stores-list"></div>
+                </section>
+
+                <footer class="sidebar-footer">
+                    <div><strong>Tip:</strong> Sleep de <em>Min. score</em>-schuifregelaar naar <code>&ge; 5,0</code> om direct de belangrijkste Nederlandse A1-winkelstraten te zien, en klik op een winkel om te zien op hoeveel meter de dichtstbijzijnde rivaal zit.</div>
+                    <div style="margin-top:5px;"><strong>Kaartondergronden:</strong> PDOK (Kadaster / Beeldmateriaal) &amp; Esri (geen API-key nodig).</div>
+                </footer>
+            </div>
+        </aside>
+    </div>
 </body>
 <script>
     
@@ -73,29 +869,90 @@
 
                 }
             );
+            L.control.scale().addTo(map_4c3e47bbf6130b834d419ea417eda8b1);
 
-            
+            var basemapDefinitions = {
+                pdok_grijs: {
+                    label: "PDOK Grijs",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_standaard: {
+                    label: "PDOK NL",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_pastel: {
+                    label: "PDOK Pastel",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/pastel/EPSG:3857/{z}/{x}/{y}.png",
+                        {
+                            attribution: 'Kaartgegevens &copy; <a href="https://www.kadaster.nl">Kadaster</a> | <a href="https://www.pdok.nl">PDOK</a>',
+                            minZoom: 6,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                pdok_luchtfoto: {
+                    label: "Luchtfoto (PDOK)",
+                    layer: L.tileLayer(
+                        "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0?service=WMTS&request=GetTile&version=1.0.0&layer=Actueel_orthoHR&style=default&tilematrixset=EPSG:3857&format=image/jpeg&tilematrix={z}&tilerow={y}&tilecol={x}",
+                        {
+                            attribution: 'Luchtfoto &copy; <a href="https://www.pdok.nl">PDOK</a> / <a href="https://www.beeldmateriaal.nl">Beeldmateriaal</a>',
+                            minZoom: 6,
+                            maxZoom: 19,
+                            tileSize: 256
+                        }
+                    )
+                },
+                esri_light: {
+                    label: "Esri Licht",
+                    layer: L.tileLayer(
+                        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                        {
+                            attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+                            maxNativeZoom: 16,
+                            maxZoom: 19
+                        }
+                    )
+                },
+                esri_dark: {
+                    label: "Esri Donker",
+                    layer: L.layerGroup([
+                        L.tileLayer(
+                            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                            {
+                                attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+                                maxNativeZoom: 16,
+                                maxZoom: 19,
+                                zIndex: 1
+                            }
+                        ),
+                        L.tileLayer(
+                            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+                            {
+                                maxNativeZoom: 16,
+                                maxZoom: 19,
+                                zIndex: 2
+                            }
+                        )
+                    ])
+                }
+            };
 
-        
-    
-            var tile_layer_20ce3739732627d91a0d3440f3d89e5c = L.tileLayer(
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-                {
-  "minZoom": 0,
-  "maxZoom": 18,
-  "maxNativeZoom": 18,
-  "noWrap": false,
-  "attribution": "Esri",
-  "subdomains": "abc",
-  "detectRetina": false,
-  "tms": false,
-  "opacity": 1,
-}
-
-            );
-        
-    
-            tile_layer_20ce3739732627d91a0d3440f3d89e5c.addTo(map_4c3e47bbf6130b834d419ea417eda8b1);
+            var tile_layer_20ce3739732627d91a0d3440f3d89e5c = basemapDefinitions.pdok_grijs.layer.addTo(map_4c3e47bbf6130b834d419ea417eda8b1);
         
     
             var circle_marker_72867267eb19609965d2baf116a33587 = L.circleMarker(
@@ -23184,6 +24041,414 @@
   "sticky": true,
 }
             );
-        
+
+    // =========================================================================
+    // Interactive Retail Geo Sidebar Controller (HEMA vs Kruidvat)
+    // =========================================================================
+    (function initRetailGeoUI() {
+        var map = map_4c3e47bbf6130b834d419ea417eda8b1;
+        var nlCenter = [52.13, 5.29];
+        var nlZoom = 7;
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function haversineMeters(lat1, lng1, lat2, lng2) {
+            var R = 6371000;
+            var toRad = Math.PI / 180;
+            var dLat = (lat2 - lat1) * toRad;
+            var dLng = (lng2 - lng1) * toRad;
+            var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+                    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function formatDistance(meters) {
+            if (meters < 1000) return Math.round(meters) + ' m';
+            return (meters / 1000).toFixed(1).replace('.', ',') + ' km';
+        }
+
+        // Extract all 1,443 store CircleMarkers from the map
+        var allStores = [];
+        var selectedStore = null;
+        var rivalLine = null;
+
+        map.eachLayer(function(layer) {
+            if (!(layer instanceof L.CircleMarker)) return;
+            var col = (layer.options && layer.options.color) ? String(layer.options.color).toLowerCase() : '';
+            var brand = col === '#00a4e4' ? 'HEMA' : (col === '#e21836' ? 'Kruidvat' : 'Overig');
+            var tt = layer.getTooltip ? layer.getTooltip() : null;
+            var rawHtml = tt ? String(tt.getContent() || '') : '';
+
+            var nameM = rawHtml.match(/<b>([^<]+)<\/b>/i);
+            var scoreM = rawHtml.match(/Score:\s*([0-9.]+)/i);
+            var magM = rawHtml.match(/Magnets:\s*([0-9.]+)/i);
+            var restM = rawHtml.match(/Restaurants:\s*([0-9.]+)/i);
+            var areaM = rawHtml.match(/Res\.\s*Area:\s*([0-9,]+)/i);
+            var walkM = rawHtml.match(/Pedestrian Walkways:\s*([0-9,]+)/i);
+
+            var latlng = layer.getLatLng();
+            var store = {
+                layer: layer,
+                brand: brand,
+                color: brand === 'HEMA' ? '#00a4e4' : '#e21836',
+                origRadius: layer.options.radius || 3,
+                origWeight: layer.options.weight || 1,
+                origFillOpacity: layer.options.fillOpacity || 0.5,
+                lat: latlng.lat,
+                lng: latlng.lng,
+                name: nameM ? nameM[1].trim() : brand,
+                score: scoreM ? parseFloat(scoreM[1]) : 0,
+                magnets: magM ? Math.round(parseFloat(magM[1])) : 0,
+                restaurants: restM ? Math.round(parseFloat(restM[1])) : 0,
+                resArea: areaM ? parseInt(areaM[1].replace(/,/g, ''), 10) : 0,
+                walkways: walkM ? parseInt(walkM[1].replace(/,/g, ''), 10) : 0
+            };
+
+            // Upgrade tooltip to crisp dark Dutch card
+            var fmtArea = store.resArea >= 1000000
+                ? (store.resArea / 1000000).toFixed(2).replace('.', ',') + ' mln m²'
+                : store.resArea.toLocaleString('nl-NL') + ' m²';
+            var niceTooltip =
+                '<div class="tt-head">' +
+                    '<span class="tt-name">' + escapeHtml(store.name) + '</span>' +
+                    '<span class="tt-score" style="background:' + store.color + ';">' + store.score.toFixed(1).replace('.', ',') + '</span>' +
+                '</div>' +
+                '<table>' +
+                    '<tr><th>Trekpleisters</th><td>' + store.magnets.toLocaleString('nl-NL') + '</td></tr>' +
+                    '<tr><th>Horeca</th><td>' + store.restaurants.toLocaleString('nl-NL') + '</td></tr>' +
+                    '<tr><th>Woonoppervlak</th><td>' + fmtArea + '</td></tr>' +
+                    '<tr><th>Voetgangerszone</th><td>' + store.walkways.toLocaleString('nl-NL') + ' m</td></tr>' +
+                '</table>';
+            layer.unbindTooltip();
+            layer.bindTooltip(niceTooltip, { sticky: true, className: 'retail-tooltip' });
+
+            layer.on('click', function() {
+                inspectStore(store, false);
+            });
+
+            allStores.push(store);
+        });
+
+        // DOM references
+        var toggleHema = document.getElementById('toggle-hema');
+        var toggleKruidvat = document.getElementById('toggle-kruidvat');
+        var cardHema = document.getElementById('card-hema');
+        var cardKruidvat = document.getElementById('card-kruidvat');
+        var badgeHema = document.getElementById('badge-hema');
+        var badgeKruidvat = document.getElementById('badge-kruidvat');
+        var subHema = document.getElementById('sub-hema');
+        var subKruidvat = document.getElementById('sub-kruidvat');
+        var liveHemaCount = document.getElementById('live-hema-count');
+        var liveKruidvatCount = document.getElementById('live-kruidvat-count');
+        var liveAvgScore = document.getElementById('live-avg-score');
+        var scorePresets = document.querySelectorAll('#score-presets .chip-btn');
+        var minScoreSlider = document.getElementById('min-score-slider');
+        var minScoreVal = document.getElementById('min-score-val');
+        var minMagnetsSlider = document.getElementById('min-magnets-slider');
+        var minMagnetsVal = document.getElementById('min-magnets-val');
+        var radiusScaleSlider = document.getElementById('radius-scale-slider');
+        var radiusScaleVal = document.getElementById('radius-scale-val');
+        var spotlightEl = document.getElementById('store-spotlight');
+        var topListEl = document.getElementById('top-stores-list');
+
+        // Filter state
+        var minScore = 1.0;
+        var maxScore = 10.0;
+        var minMagnets = 0;
+        var radiusScale = 1.0;
+
+        function applyFilters() {
+            var showH = toggleHema.checked;
+            var showK = toggleKruidvat.checked;
+            cardHema.classList.toggle('active-hema', showH);
+            cardKruidvat.classList.toggle('active-kruidvat', showK);
+
+            var hCount = 0, kCount = 0;
+            var hSum = 0, kSum = 0;
+
+            allStores.forEach(function(st) {
+                var brandOk = (st.brand === 'HEMA' && showH) || (st.brand === 'Kruidvat' && showK);
+                var scoreOk = st.score >= minScore && st.score <= maxScore;
+                var magOk = st.magnets >= minMagnets;
+                var visible = brandOk && scoreOk && magOk;
+
+                if (visible) {
+                    if (!map.hasLayer(st.layer)) st.layer.addTo(map);
+                    var r = Math.max(1.5, st.origRadius * radiusScale);
+                    if (selectedStore === st) {
+                        st.layer.setStyle({ radius: Math.max(8, r + 2.5), weight: 3, color: '#0f172a', fillOpacity: 0.95 });
+                    } else {
+                        st.layer.setStyle({ radius: r, weight: st.origWeight, color: st.color, fillOpacity: st.origFillOpacity });
+                    }
+                    if (st.brand === 'HEMA') { hCount++; hSum += st.score; }
+                    else if (st.brand === 'Kruidvat') { kCount++; kSum += st.score; }
+                } else {
+                    if (map.hasLayer(st.layer)) map.removeLayer(st.layer);
+                }
+            });
+
+            var hAvg = hCount > 0 ? (hSum / hCount).toFixed(2).replace('.', ',') : '-';
+            var kAvg = kCount > 0 ? (kSum / kCount).toFixed(2).replace('.', ',') : '-';
+            var totCount = hCount + kCount;
+            var totAvg = totCount > 0 ? ((hSum + kSum) / totCount).toFixed(2).replace('.', ',') : '-';
+
+            badgeHema.textContent = showH ? String(hCount) : 'Uit';
+            badgeHema.className = 'count-pill ' + (showH ? 'hema' : 'off');
+            badgeKruidvat.textContent = showK ? String(kCount) : 'Uit';
+            badgeKruidvat.className = 'count-pill ' + (showK ? 'kruidvat' : 'off');
+            subHema.textContent = showH ? ('Blauwe stippen · gem. score ' + hAvg) : 'Laag verborgen';
+            subKruidvat.textContent = showK ? ('Rode stippen · gem. score ' + kAvg) : 'Laag verborgen';
+            liveHemaCount.textContent = String(hCount);
+            liveKruidvatCount.textContent = String(kCount);
+            liveAvgScore.textContent = totAvg;
+        }
+
+        function findNearestRival(store) {
+            var targetBrand = store.brand === 'HEMA' ? 'Kruidvat' : 'HEMA';
+            var best = null;
+            var bestDist = Infinity;
+            for (var i = 0; i < allStores.length; i++) {
+                var cand = allStores[i];
+                if (cand.brand !== targetBrand) continue;
+                var d = haversineMeters(store.lat, store.lng, cand.lat, cand.lng);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = cand;
+                }
+            }
+            return best ? { store: best, dist: bestDist } : null;
+        }
+
+        function inspectStore(store, shouldFly) {
+            if (selectedStore && selectedStore !== store) {
+                var prev = selectedStore;
+                prev.layer.setStyle({
+                    radius: Math.max(1.5, prev.origRadius * radiusScale),
+                    weight: prev.origWeight,
+                    color: prev.color,
+                    fillOpacity: prev.origFillOpacity
+                });
+            }
+            if (rivalLine && map.hasLayer(rivalLine)) {
+                map.removeLayer(rivalLine);
+                rivalLine = null;
+            }
+
+            selectedStore = store;
+            if (!map.hasLayer(store.layer)) {
+                toggleHema.checked = true;
+                toggleKruidvat.checked = true;
+                minScore = 1.0; maxScore = 10.0; minMagnets = 0;
+                syncControls();
+                applyFilters();
+            }
+
+            store.layer.setStyle({
+                radius: Math.max(8, store.origRadius * radiusScale + 2.5),
+                weight: 3,
+                color: '#0f172a',
+                fillOpacity: 0.95
+            });
+            if (typeof store.layer.bringToFront === 'function') store.layer.bringToFront();
+
+            var rival = findNearestRival(store);
+            if (rival) {
+                rivalLine = L.polyline([[store.lat, store.lng], [rival.store.lat, rival.store.lng]], {
+                    color: '#0f172a',
+                    weight: 2,
+                    dashArray: '5, 6',
+                    opacity: 0.65
+                }).addTo(map);
+            }
+
+            if (shouldFly) {
+                map.flyTo([store.lat, store.lng], 15, { duration: 0.8 });
+            }
+
+            var isHema = store.brand === 'HEMA';
+            var pct = Math.max(5, Math.min(100, store.score * 10));
+            var fmtArea = store.resArea >= 1000000
+                ? (store.resArea / 1000000).toFixed(2).replace('.', ',') + ' mln m²'
+                : store.resArea.toLocaleString('nl-NL') + ' m²';
+
+            var rivalHtml = '';
+            if (rival) {
+                var rColor = rival.store.brand === 'HEMA' ? '#0284c7' : '#e21836';
+                rivalHtml =
+                    '<button type="button" class="rival-box" id="btn-jump-rival" title="Klik om naar de dichtstbijzijnde concurrent te springen">' +
+                        '<span><i class="fa-solid fa-route" style="color:' + rColor + ';margin-right:6px;"></i>Dichtstbijzijnde <strong>' + rival.store.brand + '</strong> op <strong>' + formatDistance(rival.dist) + '</strong> (score ' + rival.store.score.toFixed(1).replace('.', ',') + ')</span>' +
+                        '<i class="fa-solid fa-arrow-right"></i>' +
+                    '</button>';
+            }
+
+            spotlightEl.innerHTML =
+                '<div class="spot-top">' +
+                    '<span class="brand-tag ' + (isHema ? 'hema' : 'kruidvat') + '">' + store.brand + '</span>' +
+                    '<span style="font-size:13px;font-weight:800;color:' + store.color + ';">Score ' + store.score.toFixed(1).replace('.', ',') + ' / 10</span>' +
+                '</div>' +
+                '<div class="spot-name">' + escapeHtml(store.name) + '</div>' +
+                '<div class="score-bar-track"><div class="score-bar-fill" style="width:' + pct + '%;background:' + store.color + ';"></div></div>' +
+                '<div class="spot-grid">' +
+                    '<div class="spot-cell"><div class="spot-cell-val">' + store.magnets.toLocaleString('nl-NL') + '</div><div class="spot-cell-lbl">Trekpleisters (Magnets)</div></div>' +
+                    '<div class="spot-cell"><div class="spot-cell-val">' + store.restaurants.toLocaleString('nl-NL') + '</div><div class="spot-cell-lbl">Horeca (Restaurants)</div></div>' +
+                    '<div class="spot-cell"><div class="spot-cell-val">' + fmtArea + '</div><div class="spot-cell-lbl">Woonoppervlak</div></div>' +
+                    '<div class="spot-cell"><div class="spot-cell-val">' + store.walkways.toLocaleString('nl-NL') + ' m</div><div class="spot-cell-lbl">Voetgangerszone</div></div>' +
+                '</div>' +
+                rivalHtml;
+
+            var rivalBtn = document.getElementById('btn-jump-rival');
+            if (rivalBtn && rival) {
+                rivalBtn.addEventListener('click', function() {
+                    inspectStore(rival.store, true);
+                });
+            }
+        }
+
+        // Populate Top A1 Locations list (distinct cities/spots)
+        var topSpots = [
+            { label: 'Amsterdam — Kalverstraat (HEMA)', lat: 52.3674227, lng: 4.8921387, brand: 'HEMA' },
+            { label: 'Amsterdam — Kalverstraat (Kruidvat)', lat: 52.367338, lng: 4.8925944, brand: 'Kruidvat' },
+            { label: 'Utrecht — Steenweg / Hoog Catharijne', lat: 52.0914722, lng: 5.1185146, brand: 'Kruidvat' },
+            { label: 'Den Haag — Grote Marktstraat', lat: 52.0789036, lng: 4.3151207, brand: 'Kruidvat' },
+            { label: 'Rotterdam — Koopgoot / Lijnbaan', lat: 51.9181776, lng: 4.4785003, brand: 'Kruidvat' }
+        ];
+
+        topSpots.forEach(function(spot) {
+            var best = null, bestD = Infinity;
+            allStores.forEach(function(st) {
+                if (st.brand !== spot.brand) return;
+                var d = haversineMeters(spot.lat, spot.lng, st.lat, st.lng);
+                if (d < bestD) { bestD = d; best = st; }
+            });
+            if (!best) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'top-item';
+            var bg = best.brand === 'HEMA' ? '#f0f9ff' : '#fff1f2';
+            var fg = best.brand === 'HEMA' ? '#0284c7' : '#e21836';
+            btn.innerHTML =
+                '<div class="top-item-left">' +
+                    '<span class="stage-dot" style="background:' + best.color + ';margin:0;"></span>' +
+                    '<div style="min-width:0;">' +
+                        '<div class="top-item-name">' + escapeHtml(spot.label) + '</div>' +
+                        '<div class="top-item-sub">' + best.magnets + ' trekpleisters &middot; ' + best.restaurants + ' horeca</div>' +
+                    '</div>' +
+                '</div>' +
+                '<span class="top-item-score" style="background:' + bg + ';color:' + fg + ';">' + best.score.toFixed(1).replace('.', ',') + '</span>';
+            btn.addEventListener('click', function() {
+                inspectStore(best, true);
+            });
+            topListEl.appendChild(btn);
+        });
+
+        function syncControls() {
+            minScoreSlider.value = String(minScore);
+            minScoreVal.textContent = maxScore < 10
+                ? (minScore.toFixed(1).replace('.', ',') + ' – ' + maxScore.toFixed(1).replace('.', ','))
+                : ('≥ ' + minScore.toFixed(1).replace('.', ','));
+            minMagnetsSlider.value = String(minMagnets);
+            minMagnetsVal.textContent = minMagnets === 0 ? 'Alle' : ('≥ ' + minMagnets);
+            radiusScaleSlider.value = String(radiusScale);
+            radiusScaleVal.textContent = radiusScale.toFixed(1).replace('.', ',') + '×';
+        }
+
+        // Event listeners
+        toggleHema.addEventListener('change', applyFilters);
+        toggleKruidvat.addEventListener('change', applyFilters);
+
+        scorePresets.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                scorePresets.forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var parts = btn.getAttribute('data-score-range').split('-');
+                minScore = parseFloat(parts[0]);
+                maxScore = parseFloat(parts[1]);
+                syncControls();
+                applyFilters();
+            });
+        });
+
+        minScoreSlider.addEventListener('input', function() {
+            minScore = parseFloat(minScoreSlider.value);
+            maxScore = 10.0;
+            scorePresets.forEach(function(b) { b.classList.remove('active'); });
+            if (minScore === 1.0) scorePresets[0].classList.add('active');
+            syncControls();
+            applyFilters();
+        });
+
+        minMagnetsSlider.addEventListener('input', function() {
+            minMagnets = parseInt(minMagnetsSlider.value, 10);
+            syncControls();
+            applyFilters();
+        });
+
+        radiusScaleSlider.addEventListener('input', function() {
+            radiusScale = parseFloat(radiusScaleSlider.value);
+            syncControls();
+            applyFilters();
+        });
+
+        document.querySelectorAll('#city-chips .chip-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var parts = btn.getAttribute('data-city').split(',');
+                map.flyTo([parseFloat(parts[0]), parseFloat(parts[1])], parseInt(parts[2], 10), { duration: 0.8 });
+            });
+        });
+
+        document.getElementById('btn-reset-view').addEventListener('click', function() {
+            map.flyTo(nlCenter, nlZoom, { duration: 0.7 });
+        });
+
+        document.getElementById('btn-reset-filters').addEventListener('click', function() {
+            toggleHema.checked = true;
+            toggleKruidvat.checked = true;
+            minScore = 1.0;
+            maxScore = 10.0;
+            minMagnets = 0;
+            radiusScale = 1.0;
+            scorePresets.forEach(function(b, i) { b.classList.toggle('active', i === 0); });
+            if (rivalLine && map.hasLayer(rivalLine)) {
+                map.removeLayer(rivalLine);
+                rivalLine = null;
+            }
+            selectedStore = null;
+            syncControls();
+            applyFilters();
+            map.flyTo(nlCenter, nlZoom, { duration: 0.7 });
+        });
+
+        // Basemap switcher
+        var currentBaseKey = 'pdok_grijs';
+        var basemapPicker = document.getElementById('basemap-picker');
+        var basemapButtons = basemapPicker.querySelectorAll('.basemap-btn');
+        var activeBasemapLabel = document.getElementById('active-basemap-label');
+
+        basemapButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var key = btn.getAttribute('data-basemap');
+                if (!basemapDefinitions[key] || key === currentBaseKey) return;
+                if (basemapDefinitions[currentBaseKey] && map.hasLayer(basemapDefinitions[currentBaseKey].layer)) {
+                    map.removeLayer(basemapDefinitions[currentBaseKey].layer);
+                }
+                currentBaseKey = key;
+                basemapDefinitions[key].layer.addTo(map);
+                activeBasemapLabel.textContent = basemapDefinitions[key].label;
+                basemapButtons.forEach(function(b) { b.classList.toggle('active', b === btn); });
+            });
+        });
+
+        // Fit cleanly after split layout
+        setTimeout(function() { map.invalidateSize(); }, 120);
+        window.addEventListener('resize', function() { map.invalidateSize(); });
+    })();
 </script>
 </html>

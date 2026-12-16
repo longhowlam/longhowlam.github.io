@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Longhow Lam — Data Visualisaties &amp; HTML-Experimenten</title>
-  <meta name="description" content="Overzicht van de 15 nieuwste interactieve HTML-visualisaties, kaarten, netwerken en dashboards van Longhow Lam op GitHub Pages." />
+  <meta name="description" content="Overzicht van de 16 interactieve HTML-visualisaties, kaarten, netwerken en dashboards van Longhow Lam op GitHub Pages." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -931,7 +931,7 @@
             <span>●</span>
             <span>INTERACTIEVE DATA-SPEELTUIN</span>
           </div>
-          <h1>De laatste <span class="highlight">15 HTML-visualisaties</span> van Longhow Lam</h1>
+          <h1>De laatste <span class="highlight">16 HTML-visualisaties</span> van Longhow Lam</h1>
           <p class="lead">
             Van Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, Nederlandse filmnetwerken en grenstank-berekeningen — allemaal losse HTML-pagina's die direct in je browser draaien.
           </p>
@@ -946,8 +946,8 @@
 
         <aside class="stats-panel" aria-label="Statistieken overzicht">
           <div class="stat-item">
-            <span class="stat-num">15</span>
-            <span class="stat-label">Nieuwste HTML's</span>
+            <span class="stat-num">16</span>
+            <span class="stat-label">HTML-visualisaties</span>
           </div>
           <div class="stat-item">
             <span class="stat-num" id="statThemes">5</span>
@@ -985,7 +985,7 @@
         </div>
 
         <div class="sort-group">
-          <span class="result-count" id="resultCount">15 van 15</span>
+          <span class="result-count" id="resultCount">16 van 16</span>
           <select id="sortSelect" class="sort-select" aria-label="Sorteer volgorde">
             <option value="newest">Nieuwste eerst</option>
             <option value="oldest">Oudste eerst</option>
@@ -1016,7 +1016,7 @@
   <footer>
     <div class="container footer-inner">
       <span>Gehost via GitHub Pages op <a href="https://longhowlam.github.io/">longhowlam.github.io</a></span>
-      <span>Alle 15 links openen direct de live interactieve HTML-pagina</span>
+      <span>Alle 16 links openen direct de live interactieve HTML-pagina</span>
     </div>
   </footer>
 
@@ -1026,8 +1026,8 @@
     const BASE_URL = "https://longhowlam.github.io/";
 
     /**
-     * De 15 meest recente losse HTML-bestanden uit longhowlam.github.io.
-     * Nieuw bestand toevoegen? Plak simpelweg een nieuw object bovenaan deze lijst!
+     * De 16 losse HTML-bestanden uit longhowlam.github.io.
+     * Nieuw bestand toevoegen? Plak simpelweg een nieuw object op de juiste datumplek in deze lijst!
      */
     const PROJECTS = [
       {
@@ -1224,6 +1224,19 @@
         summary: "Een smakelijk netwerk van 78 verschillende restaurantkeukens en 350 onderlinge koppelingen op basis van Iens-tags, overzichtelijk gegroepeerd in Aziatisch, Frans, Mediterraans, Biologisch en Overig.",
         tags: ["visNetwork", "Iens", "Netwerk"],
         sizeHint: "1,4 MB"
+      },
+      {
+        file: "KamerledenTopics.html",
+        title: "Kamerleden op Twitter — Topic Modeling",
+        date: "2017-02-13",
+        dateLabel: "13 feb 2017",
+        category: "AI & Clustering",
+        catClass: "cat-ai",
+        isNew2026: false,
+        viz: "topics",
+        summary: "Waar twitteren Nederlandse Tweede Kamerleden over? Een LDA topic-modeling analyse van 98.072 tweets over 10 politieke partijen met interactieve Plotly-grafieken, doorzoekbare termtabellen en wordclouds per partij.",
+        tags: ["LDA Topics", "quanteda", "Plotly", "R Markdown"],
+        sizeHint: "6,5 MB"
       }
     ];
 
@@ -1441,6 +1454,23 @@
               <circle cx="232" cy="32" r="6" fill="#f59e0b" opacity="0.75"/>
             </svg>`;
 
+        case "topics":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <circle cx="72" cy="52" r="30" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-opacity="0.45" stroke-width="1.8"/>
+              <circle cx="144" cy="46" r="34" fill="#7c3aed" fill-opacity="0.14" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="1.8"/>
+              <circle cx="212" cy="54" r="28" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-opacity="0.45" stroke-width="1.8"/>
+              <rect x="52" y="42" width="40" height="6" rx="3" fill="#2563eb" fill-opacity="0.78"/>
+              <rect x="57" y="52" width="30" height="5" rx="2.5" fill="#2563eb" fill-opacity="0.48"/>
+              <rect x="61" y="61" width="22" height="4.5" rx="2.2" fill="#2563eb" fill-opacity="0.32"/>
+              <rect x="120" y="34" width="48" height="7" rx="3.5" fill="#7c3aed" fill-opacity="0.82"/>
+              <rect x="126" y="45" width="36" height="5.5" rx="2.7" fill="#7c3aed" fill-opacity="0.54"/>
+              <rect x="131" y="55" width="26" height="4.5" rx="2.2" fill="#7c3aed" fill-opacity="0.35"/>
+              <rect x="194" y="44" width="36" height="6" rx="3" fill="#059669" fill-opacity="0.78"/>
+              <rect x="199" y="54" width="26" height="5" rx="2.5" fill="#059669" fill-opacity="0.48"/>
+              <rect x="203" y="63" width="18" height="4.5" rx="2.2" fill="#059669" fill-opacity="0.32"/>
+            </svg>`;
+
         case "tree":
           return `
             <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
@@ -1541,7 +1571,7 @@
           <div class="empty-state">
             <h3>Geen visualisaties gevonden</h3>
             <p>Probeer een andere zoekterm of kies een ander thema.</p>
-            <button class="empty-reset" type="button" id="resetFiltersBtn">Toon alle 15 visualisaties</button>
+            <button class="empty-reset" type="button" id="resetFiltersBtn">Toon alle ${PROJECTS.length} visualisaties</button>
           </div>`;
         document.getElementById("resetFiltersBtn").addEventListener("click", () => {
           activeCategory = "Alles";
