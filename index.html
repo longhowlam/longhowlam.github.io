@@ -943,7 +943,7 @@
           </div>
           <h1>De laatste <span class="highlight">visualisaties en analyses</span> van Longhow Lam</h1>
           <p class="lead">
-            Van Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, marathon-analyses, Nederlandse filmnetwerken en afstudeerscripties — direct in je browser te bekijken.
+            Van Amsterdamse straatbeeldanalyse met SigLIP 2, Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, marathon-analyses, Nederlandse filmnetwerken en afstudeerscripties — direct in je browser te bekijken.
           </p>
           <div class="hero-cta-row">
             <button class="btn-surprise" id="surpriseBtn" type="button">
@@ -956,7 +956,7 @@
 
         <aside class="stats-panel" aria-label="Statistieken overzicht">
           <div class="stat-item">
-            <span class="stat-num" id="statTotal">19</span>
+            <span class="stat-num" id="statTotal">20</span>
             <span class="stat-label">Projecten &amp; scripties</span>
           </div>
           <div class="stat-item">
@@ -964,12 +964,12 @@
             <span class="stat-label">Thema's</span>
           </div>
           <div class="stat-item">
-            <span class="stat-num" id="statNew2026">9</span>
+            <span class="stat-num" id="statNew2026">10</span>
             <span class="stat-label">Nieuw in 2026</span>
           </div>
           <div class="stats-footer">
-            <span>Laatst toegevoegd: <strong>Top 2000 Statistiek</strong></span>
-            <span>13 dec 2026</span>
+            <span>Laatst toegevoegd: <strong>Amsterdamse Wijken in Beeld</strong></span>
+            <span>26 dec 2026</span>
           </div>
         </aside>
       </section>
@@ -988,14 +988,14 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Zoek op onderwerp, techniek of bestandsnaam (bijv. Top 2000, Marathon, HEMA, TU Delft, VU)..."
+            placeholder="Zoek op onderwerp, techniek of bestandsnaam (bijv. SigLIP 2, Amsterdam, Top 2000, Marathon, HEMA)..."
             autocomplete="off"
           />
           <button id="searchClear" class="search-clear" type="button" aria-label="Wis zoekopdracht">✕</button>
         </div>
 
         <div class="sort-group">
-          <span class="result-count" id="resultCount">19 van 19</span>
+          <span class="result-count" id="resultCount">20 van 20</span>
           <select id="sortSelect" class="sort-select" aria-label="Sorteer volgorde">
             <option value="newest">Nieuwste eerst</option>
             <option value="oldest">Oudste eerst</option>
@@ -1040,6 +1040,19 @@
      * Nieuw bestand toevoegen? Plak simpelweg een nieuw object op de juiste datumplek in deze lijst!
      */
     const PROJECTS = [
+      {
+        file: "amsterdam_wijken_dashboard.html",
+        title: "Amsterdamse Wijken in Beeld — SigLIP 2 Straatbeeldanalyse",
+        date: "2026-12-26",
+        dateLabel: "26 dec 2026",
+        category: "AI & Clustering",
+        catClass: "cat-ai",
+        isNew2026: true,
+        viz: "amsterdam-siglip",
+        summary: "7.477 straatfoto's van Gemeente Amsterdam over alle 110 wijken (9 stadsdelen) automatisch gescoord met Google SigLIP 2 op 8 Nederlandse straatbeeldkenmerken — van historische baksteen en grachten tot groen, fietsen en kantoortorens — op een snelle Leaflet Canvas-kaart met live hover-thumbnails.",
+        tags: ["SigLIP 2", "Leaflet", "Amsterdam", "GeoAI"],
+        sizeHint: "811 KB"
+      },
       {
         file: "top2000_dashboard.html",
         title: "Top 2000 Statistiek (1999–2025)",
@@ -1296,6 +1309,22 @@
     /* Custom mini SVG illustrations for each project type */
     function renderMiniViz(type) {
       switch (type) {
+        case "amsterdam-siglip":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <polygon points="34,34 94,16 112,50 56,68" fill="#1d4ed8" fill-opacity="0.22" stroke="#1d4ed8" stroke-opacity="0.35"/>
+              <polygon points="94,16 164,18 156,56 112,50" fill="#1d4ed8" fill-opacity="0.52" stroke="#1d4ed8" stroke-opacity="0.45"/>
+              <polygon points="164,18 228,32 214,72 156,56" fill="#0d9488" fill-opacity="0.36" stroke="#0d9488" stroke-opacity="0.45"/>
+              <polygon points="56,68 112,50 156,56 142,88 78,86" fill="#e11d48" fill-opacity="0.32" stroke="#e11d48" stroke-opacity="0.4"/>
+              <polygon points="156,56 214,72 246,84 142,88" fill="#1d4ed8" fill-opacity="0.16" stroke="#1d4ed8" stroke-opacity="0.3"/>
+              <circle cx="82" cy="40" r="3.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+              <circle cx="132" cy="36" r="4.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              <circle cx="188" cy="46" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+              <circle cx="114" cy="70" r="3.5" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+              <rect x="196" y="14" width="66" height="20" rx="6" fill="#0f172a" fill-opacity="0.82"/>
+              <text x="229" y="27" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="800" font-family="sans-serif">SigLIP 2</text>
+            </svg>`;
+
         case "top2000":
           return `
             <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
