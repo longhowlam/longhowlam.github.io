@@ -943,7 +943,7 @@
           </div>
           <h1>De laatste <span class="highlight">visualisaties en analyses</span> van Longhow Lam</h1>
           <p class="lead">
-            Van Amsterdamse straatbeeldanalyse met SigLIP 2, Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, marathon-analyses, Nederlandse filmnetwerken en afstudeerscripties — direct in je browser te bekijken.
+            Van auto-restwaarde en afschrijving op de occasionmarkt, Amsterdamse straatbeeldanalyse met SigLIP 2, Top 2000-statistiek, APK-gebreken en HEMA-vergrootglaskaarten tot AI-productclusters, marathon-analyses en afstudeerscripties — direct in je browser te bekijken.
           </p>
           <div class="hero-cta-row">
             <button class="btn-surprise" id="surpriseBtn" type="button">
@@ -956,7 +956,7 @@
 
         <aside class="stats-panel" aria-label="Statistieken overzicht">
           <div class="stat-item">
-            <span class="stat-num" id="statTotal">20</span>
+            <span class="stat-num" id="statTotal">21</span>
             <span class="stat-label">Projecten &amp; scripties</span>
           </div>
           <div class="stat-item">
@@ -964,12 +964,12 @@
             <span class="stat-label">Thema's</span>
           </div>
           <div class="stat-item">
-            <span class="stat-num" id="statNew2026">10</span>
+            <span class="stat-num" id="statNew2026">11</span>
             <span class="stat-label">Nieuw in 2026</span>
           </div>
           <div class="stats-footer">
-            <span>Laatst toegevoegd: <strong>Amsterdamse Wijken in Beeld</strong></span>
-            <span>26 dec 2026</span>
+            <span>Laatst toegevoegd: <strong>Auto Restwaarde Explorer</strong></span>
+            <span>27 dec 2026</span>
           </div>
         </aside>
       </section>
@@ -988,14 +988,14 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Zoek op onderwerp, techniek of bestandsnaam (bijv. SigLIP 2, Amsterdam, Top 2000, Marathon, HEMA)..."
+            placeholder="Zoek op onderwerp, techniek of bestandsnaam (bijv. Restwaarde, SigLIP 2, Amsterdam, Top 2000, HEMA)..."
             autocomplete="off"
           />
           <button id="searchClear" class="search-clear" type="button" aria-label="Wis zoekopdracht">✕</button>
         </div>
 
         <div class="sort-group">
-          <span class="result-count" id="resultCount">20 van 20</span>
+          <span class="result-count" id="resultCount">21 van 21</span>
           <select id="sortSelect" class="sort-select" aria-label="Sorteer volgorde">
             <option value="newest">Nieuwste eerst</option>
             <option value="oldest">Oudste eerst</option>
@@ -1036,10 +1036,23 @@
     const BASE_URL = "https://longhowlam.github.io/";
 
     /**
-     * De 16 losse HTML-bestanden uit longhowlam.github.io.
+     * Overzicht van losse HTML-visualisaties, analyses, notebooks en scripties uit longhowlam.github.io.
      * Nieuw bestand toevoegen? Plak simpelweg een nieuw object op de juiste datumplek in deze lijst!
      */
     const PROJECTS = [
+      {
+        file: "restwaarde_explorer.html",
+        title: "Auto Restwaarde Explorer — Nederlandse Occasionmarkt",
+        date: "2026-12-27",
+        dateLabel: "27 dec 2026",
+        category: "Mobiliteit & RDW",
+        catClass: "cat-rdw",
+        isNew2026: true,
+        viz: "restwaarde",
+        summary: "Interactieve restwaarde- en afschrijvingsanalyse op basis van 140.997 gescrapete unieke occasions van 39 merken op Nederlandse autosites. Vergelijk live % restwaarde, afschrijving per km (€/km), brandstof- & optie-effecten en echte occasionpunten uit een hybride Ridge + TF-IDF model (R² = 0,96).",
+        tags: ["Occasions", "Restwaarde", "Ridge & TF-IDF", "React"],
+        sizeHint: "1,2 MB"
+      },
       {
         file: "amsterdam_wijken_dashboard.html",
         title: "Amsterdamse Wijken in Beeld — SigLIP 2 Straatbeeldanalyse",
@@ -1309,6 +1322,22 @@
     /* Custom mini SVG illustrations for each project type */
     function renderMiniViz(type) {
       switch (type) {
+        case "restwaarde":
+          return `
+            <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
+              <line x1="30" y1="84" x2="252" y2="84" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.5"/>
+              <line x1="30" y1="14" x2="30" y2="84" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.5"/>
+              <line x1="30" y1="38" x2="252" y2="38" stroke="currentColor" stroke-opacity="0.09" stroke-dasharray="3 4"/>
+              <line x1="30" y1="62" x2="252" y2="62" stroke="currentColor" stroke-opacity="0.09" stroke-dasharray="3 4"/>
+              ${[[58,31],[76,41],[96,43],[116,52],[138,54],[158,63],[182,66],[206,72],[228,74],[102,37],[148,50],[194,61]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#d97706" fill-opacity="0.32"/>`).join("")}
+              <path d="M36 20 C76 30 124 44 178 56 C208 62 230 66 248 69" stroke="#10b981" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M36 20 C78 38 124 56 178 68 C208 74 230 77 248 79" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="142" cy="48" r="4.5" fill="#10b981" stroke="#fff" stroke-width="1.8"/>
+              <circle cx="142" cy="60" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.8"/>
+              <rect x="184" y="14" width="68" height="20" rx="6" fill="#0f172a" fill-opacity="0.82"/>
+              <text x="218" y="27" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="800" font-family="sans-serif">% / €/km</text>
+            </svg>`;
+
         case "amsterdam-siglip":
           return `
             <svg class="mini-viz" viewBox="0 0 280 100" fill="none" aria-hidden="true">
